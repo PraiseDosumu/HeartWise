@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets & environment
+.env
+
+# Generated RAG vector store
+backend/app/rag/vector_store/*
+!backend/app/rag/vector_store/.gitkeep
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
