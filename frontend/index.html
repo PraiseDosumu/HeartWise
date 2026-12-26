@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeartWise – Blood Pressure Companion</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">♥</span>
+        <span class="brand-name">HeartWise</span>
+      </div>
+
+      <nav class="desktop-nav">
+        <button id="nav-today" class="nav-btn active">Today</button>
+        <button id="nav-history" class="nav-btn">History</button>
+        <button id="nav-report" class="nav-btn">7-Day Report</button>
+        <button id="nav-ask" class="nav-btn">Ask HeartWise</button>
+      </nav>
+
+      <div class="user-controls">
+        <div class="user-pill">
+          <span id="user-initial" class="user-avatar">D</span>
+          <span id="user-name">David</span>
+        </div>
+        <button id="logout-btn" class="btn-outline">Log out</button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav">
+      <button id="mnav-today" class="nav-btn active">Today</button>
+      <button id="mnav-history" class="nav-btn">History</button>
+      <button id="mnav-report" class="nav-btn">7-Day Report</button>
+      <button id="mnav-ask" class="nav-btn">Ask HeartWise</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="view-today" class="view">
+      <div class="card placeholder-card">
+        <span class="badge badge-normal">Today</span>
+        <h2>Today Dashboard</h2>
+        <p class="muted">Parts 3, 4 &amp; 5 (Record a Reading, Instant Analysis &amp; Morning vs Evening Comparison) will go here.</p>
+      </div>
+    </section>
+
+    <section id="view-history" class="view hidden">
+      <div class="card placeholder-card">
+        <span class="badge badge-low">History</span>
+        <h2>Blood Pressure History</h2>
+        <p class="muted">Part 6 (Trend Chart &amp; Filterable Readings Table) will go here.</p>
+      </div>
+    </section>
+
+    <section id="view-report" class="view hidden">
+      <div class="card placeholder-card">
+        <span class="badge badge-high-normal">7-Day Report</span>
+        <h2>Weekly Blood Pressure Report</h2>
+        <p class="muted">Part 7A (KPI Stat Cards, Distribution Bar &amp; WHO Priorities) will go here.</p>
+      </div>
+    </section>
+
+    <section id="view-ask" class="view hidden">
+      <div class="card placeholder-card">
+        <span class="badge badge-grade-1">Ask HeartWise</span>
+        <h2>Ask HeartWise (WHO Guidance)</h2>
+        <p class="muted">Part 7B (Starter Question Chips &amp; WHO Q&amp;A) will go here.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
+  </footer>
+</body>
+</html>

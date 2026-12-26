@@ -1,0 +1,339 @@
+/* ---------- Design Tokens ---------- */
+:root {
+  --brand: #e11d48;
+  --brand-hover: #be123c;
+  --brand-soft: rgba(225, 29, 72, 0.12);
+
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+
+  --diastolic: #3b82f6;
+  --threshold: #f59e0b;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 9999px;
+}
+
+/* ---------- Base Reset ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- Topbar & Navigation ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1024px;
+  margin: 0 auto;
+  height: 64px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background-color: var(--brand);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Mobile-first: mobile tab strip shown by default; desktop nav hidden until 768px */
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.mobile-nav {
+  display: flex;
+  border-top: 1px solid var(--border);
+  padding: 6px 12px;
+  gap: 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.nav-btn:hover {
+  color: var(--text);
+}
+
+.nav-btn.active {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.user-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-pill {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.user-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Main Layout ---------- */
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Reusable Components ---------- */
+.card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+
+.placeholder-card {
+  border-style: dashed;
+  border-width: 2px;
+  text-align: center;
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background-color: var(--brand);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-control);
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-hover);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.segmented-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.segmented-btn.active {
+  background-color: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- 6 BP Status Badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-low {
+  color: #2563eb;
+  background-color: rgba(59, 130, 246, 0.14);
+}
+
+.badge-normal {
+  color: #16a34a;
+  background-color: rgba(22, 163, 74, 0.14);
+}
+
+.badge-high-normal {
+  color: #ca8a04;
+  background-color: rgba(202, 138, 4, 0.15);
+}
+
+.badge-grade-1 {
+  color: #ea580c;
+  background-color: rgba(234, 88, 12, 0.15);
+}
+
+.badge-grade-2 {
+  color: #dc2626;
+  background-color: rgba(220, 38, 38, 0.15);
+}
+
+.badge-urgent {
+  color: #ffffff;
+  background-color: #be123c;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Responsive (Mobile-First: min-width only) ---------- */
+@media (min-width: 768px) {
+  .topbar-inner {
+    padding: 0 24px;
+  }
+
+  .desktop-nav,
+  .user-pill {
+    display: flex;
+  }
+
+  .mobile-nav {
+    display: none;
+  }
+
+  .nav-btn {
+    font-size: 14px;
+    padding: 8px 14px;
+  }
+
+  .container {
+    padding: 24px;
+  }
+}

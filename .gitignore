@@ -11,6 +11,9 @@ venv/
 backend/app/rag/vector_store/*
 !backend/app/rag/vector_store/.gitkeep
 
+# Local docs / guides
+docs/frontend-guide.md
+
 # OS & editors
 .DS_Store
 Thumbs.db
