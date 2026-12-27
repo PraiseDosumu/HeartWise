@@ -1,7 +1,6 @@
-// HeartWise Frontend — Part 1 (Navigation) + Part 2 (Authentication)
+// HeartWise Frontend — Multi-Page Application (index, auth, dashboard, history, report, ask)
 
 const API_BASE = location.protocol === "file:" ? "http://localhost:8000/api" : "/api";
-const VIEWS = ["today", "history", "report", "ask"];
 
 const state = {
   token: localStorage.getItem("hw_token"),
@@ -10,9 +9,14 @@ const state = {
   session: "evening", // "morning" | "evening"
   historyFilter: "all", // "all" | "morning" | "evening"
   readings: [],
-  demoReadings: [],
-  demoReports: [],
+  demoReadings: JSON.parse(localStorage.getItem("hw_demo_readings") || "[]"),
+  demoReports: JSON.parse(localStorage.getItem("hw_demo_reports") || "[]"),
 };
+
+function persistDemoData() {
+  localStorage.setItem("hw_demo_readings", JSON.stringify(state.demoReadings));
+  localStorage.setItem("hw_demo_reports", JSON.stringify(state.demoReports));
+}
 
 // ---------- Shared API Helper ----------
 async function apiRequest(path, options = {}) {
@@ -55,51 +59,52 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
-// ---------- Part 1: Navigation ----------
-function showView(activeView) {
-  VIEWS.forEach((name) => {
-    const section = document.getElementById("view-" + name);
-    const desktopBtn = document.getElementById("nav-" + name);
-    const mobileBtn = document.getElementById("mnav-" + name);
-
-    const isActive = name === activeView;
-
-    if (section) {
-      section.classList.toggle("hidden", !isActive);
-    }
-    if (desktopBtn) {
-      desktopBtn.classList.toggle("active", isActive);
-    }
-    if (mobileBtn) {
-      mobileBtn.classList.toggle("active", isActive);
-    }
-  });
-
-  if (activeView === "history") {
-    loadHistory();
+// ---------- Shared App Shell (Topbar + Auth Guard) ----------
+function requireAuth() {
+  if (!state.token || !state.user) {
+    window.location.href = "auth.html";
+    return false;
   }
-  if (activeView === "report") {
-    loadReports();
+
+  const fullName = state.user.full_name || "User";
+  const firstName = fullName.trim().split(" ")[0];
+  const userNameEl = document.getElementById("user-name");
+  const userInitEl = document.getElementById("user-initial");
+  const logoutBtn = document.getElementById("logout-btn");
+
+  if (userNameEl) userNameEl.textContent = fullName;
+  if (userInitEl) userInitEl.textContent = firstName.charAt(0).toUpperCase();
+  if (logoutBtn) logoutBtn.addEventListener("click", logout);
+
+  return true;
+}
+
+function logout() {
+  state.token = null;
+  state.user = null;
+  localStorage.removeItem("hw_token");
+  localStorage.removeItem("hw_user");
+  window.location.href = "index.html";
+}
+
+function startDemoSession() {
+  seedDemoReadings();
+  saveSession("demo-token", { id: 1, full_name: "David", email: "david@example.com" });
+  window.location.href = "dashboard.html";
+}
+
+// ---------- Landing Page (index.html) ----------
+function initLandingPage() {
+  const demoBtn = document.getElementById("hero-demo-btn");
+  if (demoBtn) {
+    demoBtn.addEventListener("click", startDemoSession);
   }
 }
 
-function initNavigation() {
-  VIEWS.forEach((name) => {
-    const desktopBtn = document.getElementById("nav-" + name);
-    const mobileBtn = document.getElementById("mnav-" + name);
-
-    if (desktopBtn) {
-      desktopBtn.addEventListener("click", () => showView(name));
-    }
-    if (mobileBtn) {
-      mobileBtn.addEventListener("click", () => showView(name));
-    }
-  });
-}
-
-// ---------- Part 2: Authentication ----------
+// ---------- Authentication Page (auth.html) ----------
 function setAuthError(message) {
   const errEl = document.getElementById("auth-error");
+  if (!errEl) return;
   if (!message) {
     errEl.textContent = "";
     errEl.classList.add("hidden");
@@ -127,70 +132,17 @@ function saveSession(token, user) {
   localStorage.setItem("hw_user", JSON.stringify(user));
 }
 
-function showScreen(screenId) {
-  ["landing-screen", "auth-screen", "app-screen"].forEach((id) => {
-    document.getElementById(id).classList.toggle("hidden", id !== screenId);
-  });
-}
+function initAuthPage() {
+  if (state.token && state.user) {
+    window.location.href = "dashboard.html";
+    return;
+  }
 
-function showApp() {
-  const fullName = state.user && state.user.full_name ? state.user.full_name : "User";
-  const firstName = fullName.trim().split(" ")[0];
-  document.getElementById("user-name").textContent = fullName;
-  document.getElementById("user-initial").textContent = firstName.charAt(0).toUpperCase();
+  const params = new URLSearchParams(window.location.search);
+  setAuthMode(params.get("mode") === "register" ? "register" : "login");
 
-  updateGreeting(firstName);
-  resetReadingForm();
-  loadTodayComparison();
-
-  showScreen("app-screen");
-  showView("today");
-}
-
-function logout() {
-  state.token = null;
-  state.user = null;
-  localStorage.removeItem("hw_token");
-  localStorage.removeItem("hw_user");
-
-  resetAnalysisCard();
-  renderComparison(null);
-  document.getElementById("report-output").classList.add("hidden");
-  document.getElementById("report-empty").classList.remove("hidden");
-  document.getElementById("ask-result").classList.add("hidden");
-  setAuthMode("login");
-  showScreen("landing-screen");
-}
-
-function startDemoSession() {
-  seedDemoReadings();
-  saveSession("demo-token", { id: 1, full_name: "David", email: "david@example.com" });
-  showApp();
-}
-
-function initLanding() {
-  document.getElementById("landing-login-btn").addEventListener("click", () => {
-    setAuthMode("login");
-    showScreen("auth-screen");
-  });
-  document.getElementById("landing-register-btn").addEventListener("click", () => {
-    setAuthMode("register");
-    showScreen("auth-screen");
-  });
-  document.getElementById("hero-start-btn").addEventListener("click", () => {
-    setAuthMode("register");
-    showScreen("auth-screen");
-  });
-  document.getElementById("hero-demo-btn").addEventListener("click", startDemoSession);
-  document.getElementById("auth-back-btn").addEventListener("click", () => showScreen("landing-screen"));
-}
-
-function initAuth() {
   document.getElementById("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
   document.getElementById("auth-tab-register").addEventListener("click", () => setAuthMode("register"));
-  document.getElementById("logout-btn").addEventListener("click", logout);
-
-  // Offline demo login so the frontend can be tested before FastAPI is running
   document.getElementById("demo-login-btn").addEventListener("click", startDemoSession);
 
   document.getElementById("auth-form").addEventListener("submit", async (e) => {
@@ -201,7 +153,6 @@ function initAuth() {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
 
-    // Basic client-side validation
     if (state.authMode === "register" && !fullName) {
       setAuthError("Please enter your full name.");
       return;
@@ -233,8 +184,7 @@ function initAuth() {
 
       const result = await apiRequest(path, { method: "POST", body });
       saveSession(result.access_token, result.user);
-      document.getElementById("auth-form").reset();
-      showApp();
+      window.location.href = "dashboard.html";
     } catch (err) {
       setAuthError(err.message);
     } finally {
@@ -297,9 +247,13 @@ function resetReadingForm() {
 }
 
 function initReadingForm() {
+  const firstName = (state.user.full_name || "User").trim().split(" ")[0];
+  updateGreeting(firstName);
+  resetReadingForm();
+  loadTodayComparison();
+
   document.getElementById("sess-morning").addEventListener("click", () => setSession("morning"));
   document.getElementById("sess-evening").addEventListener("click", () => setSession("evening"));
-  document.getElementById("goto-report-btn").addEventListener("click", () => showView("report"));
 
   document.getElementById("reading-time").addEventListener("change", (e) => {
     const picked = new Date(e.target.value);
@@ -350,6 +304,7 @@ function initReadingForm() {
     if (state.token === "demo-token") {
       const demoResult = demoAnalyzeReading(payload);
       state.demoReadings.unshift(demoResult.reading);
+      persistDemoData();
       const dayKey = String(demoResult.reading.measured_at).slice(0, 10);
       demoResult.comparison = demoBuildComparison(dayKey);
       renderAnalysis(demoResult);
@@ -709,6 +664,7 @@ function seedDemoReadings() {
       notes: item.notes || null,
     };
   });
+  persistDemoData();
 }
 
 function setHistoryFilter(filter) {
@@ -860,16 +816,15 @@ async function deleteReading(readingId) {
 
   if (state.token === "demo-token") {
     state.demoReadings = state.demoReadings.filter((r) => r.id !== readingId);
+    persistDemoData();
     state.readings = [...state.demoReadings];
     renderHistory();
-    loadTodayComparison();
     return;
   }
 
   try {
     await apiRequest("/readings/" + readingId, { method: "DELETE" });
     await loadHistory();
-    loadTodayComparison();
   } catch (err) {
     alert(err.message);
   }
@@ -879,6 +834,7 @@ function initHistory() {
   ["all", "morning", "evening"].forEach((key) => {
     document.getElementById("hist-filter-" + key).addEventListener("click", () => setHistoryFilter(key));
   });
+  loadHistory();
 }
 
 // ---------- Part 7A: 7-Day Report ----------
@@ -1140,6 +1096,7 @@ function initReport() {
         return;
       }
       state.demoReports.unshift(rep);
+      persistDemoData();
       renderReport(rep);
       renderReportList(state.demoReports);
       return;
@@ -1280,19 +1237,30 @@ function initAsk() {
   });
 }
 
-// ---------- Start ----------
+// ---------- Start (Auto-detect current HTML page) ----------
 document.addEventListener("DOMContentLoaded", () => {
-  initNavigation();
-  initLanding();
-  initAuth();
-  initReadingForm();
-  initHistory();
-  initReport();
-  initAsk();
+  if (document.getElementById("landing-screen")) {
+    initLandingPage();
+    return;
+  }
+  if (document.getElementById("auth-form")) {
+    initAuthPage();
+    return;
+  }
 
-  if (state.token && state.user) {
-    showApp();
-  } else {
-    showScreen("landing-screen");
+  if (!requireAuth()) return;
+
+  if (document.getElementById("reading-form")) {
+    initReadingForm();
+  }
+  if (document.getElementById("history-body")) {
+    initHistory();
+  }
+  if (document.getElementById("generate-report-btn")) {
+    initReport();
+    loadReports();
+  }
+  if (document.getElementById("ask-form")) {
+    initAsk();
   }
 });
