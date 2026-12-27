@@ -89,10 +89,73 @@
 
     <main class="container">
       <section id="view-today" class="view">
-        <div class="card placeholder-card">
-          <span class="badge badge-normal">Today</span>
-          <h2>Today Dashboard</h2>
-          <p class="muted">Parts 3, 4 &amp; 5 (Record a Reading, Instant Analysis &amp; Morning vs Evening Comparison) will go here.</p>
+        <!-- Greeting Header -->
+        <div class="today-header">
+          <div>
+            <p id="today-subtitle" class="eyebrow muted">Daily Blood Pressure Check-in</p>
+            <h1 id="today-greeting">Good evening, David</h1>
+          </div>
+          <button id="goto-report-btn" class="btn-soft">7-Day Report →</button>
+        </div>
+
+        <!-- Dashboard Grid (Mobile: 1 col · Desktop 1024px+: 5fr / 7fr) -->
+        <div class="dashboard-grid">
+          <!-- PART 3: Record a Reading Form -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Record a reading</h2>
+              <span class="muted small-text">Morning &amp; evening</span>
+            </div>
+
+            <form id="reading-form" class="form">
+              <div class="segmented">
+                <button id="sess-morning" class="segmented-btn" type="button">☀ Morning</button>
+                <button id="sess-evening" class="segmented-btn active" type="button">☾ Evening</button>
+              </div>
+
+              <div class="bp-inputs">
+                <div class="field">
+                  <label class="field-label">Systolic</label>
+                  <input id="reading-sys" class="input input-num" type="number" placeholder="120">
+                  <span class="unit-label muted">mmHg</span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">Diastolic</label>
+                  <input id="reading-dia" class="input input-num" type="number" placeholder="80">
+                  <span class="unit-label muted">mmHg</span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label">Pulse</label>
+                  <input id="reading-pulse" class="input input-num" type="number" placeholder="72">
+                  <span class="unit-label muted">bpm</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">Date &amp; time</label>
+                <input id="reading-time" class="input" type="datetime-local">
+              </div>
+
+              <div class="field">
+                <label class="field-label">Notes (optional)</label>
+                <input id="reading-notes" class="input" type="text" placeholder="e.g. Rested 5 minutes before measuring">
+              </div>
+
+              <p id="reading-error" class="form-error hidden"></p>
+              <p id="reading-success" class="form-success hidden"></p>
+
+              <button id="reading-submit" class="btn-primary btn-full">Save &amp; Analyse Reading</button>
+            </form>
+          </div>
+
+          <!-- Placeholder for Part 4 (Instant Analysis & WHO Guidance) -->
+          <div id="analysis-card" class="card placeholder-card">
+            <span class="badge badge-normal">Part 4</span>
+            <h2>Latest Analysis &amp; WHO Guidance</h2>
+            <p id="analysis-placeholder-text" class="muted">Record a reading to see your instant blood pressure analysis and WHO lifestyle guidance here.</p>
+          </div>
         </div>
       </section>
 

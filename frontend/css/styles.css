@@ -151,6 +151,83 @@ h2 {
   font-weight: 500;
 }
 
+.form-success {
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ---------- Part 3: Today Dashboard & Reading Form ---------- */
+.today-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.small-text {
+  font-size: 12px;
+}
+
+.btn-soft {
+  background-color: rgba(22, 163, 74, 0.14);
+  color: #16a34a;
+  border: none;
+  border-radius: var(--radius-control);
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-soft:hover {
+  background-color: rgba(22, 163, 74, 0.22);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.bp-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.input-num {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 8px;
+}
+
+.unit-label {
+  text-align: center;
+  font-size: 12px;
+}
+
 .btn-full {
   width: 100%;
 }
@@ -459,5 +536,11 @@ h2 {
 
   .container {
     padding: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 5fr 7fr;
   }
 }

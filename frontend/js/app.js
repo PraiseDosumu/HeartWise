@@ -7,6 +7,8 @@ const state = {
   token: localStorage.getItem("hw_token"),
   user: JSON.parse(localStorage.getItem("hw_user") || "null"),
   authMode: "login", // "login" | "register"
+  session: "evening", // "morning" | "evening"
+  demoReadings: [],
 };
 
 // ---------- Shared API Helper ----------
@@ -117,8 +119,12 @@ function saveSession(token, user) {
 
 function showApp() {
   const fullName = state.user && state.user.full_name ? state.user.full_name : "User";
+  const firstName = fullName.trim().split(" ")[0];
   document.getElementById("user-name").textContent = fullName;
-  document.getElementById("user-initial").textContent = fullName.trim().charAt(0).toUpperCase();
+  document.getElementById("user-initial").textContent = firstName.charAt(0).toUpperCase();
+
+  updateGreeting(firstName);
+  resetReadingForm();
 
   document.getElementById("auth-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
@@ -198,10 +204,146 @@ function initAuth() {
   });
 }
 
+// ---------- Part 3: Record a Reading Form ----------
+function localDateTimeString(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return (
+    date.getFullYear() +
+    "-" +
+    pad(date.getMonth() + 1) +
+    "-" +
+    pad(date.getDate()) +
+    "T" +
+    pad(date.getHours()) +
+    ":" +
+    pad(date.getMinutes())
+  );
+}
+
+function updateGreeting(firstName) {
+  const hour = new Date().getHours();
+  const timeWord = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const sessionLabel = hour < 12 ? "Morning Check-in" : "Evening Check-in";
+  document.getElementById("today-greeting").textContent = "Good " + timeWord + ", " + firstName;
+  document.getElementById("today-subtitle").textContent = "Daily Blood Pressure · " + sessionLabel;
+}
+
+function setSession(session) {
+  state.session = session;
+  document.getElementById("sess-morning").classList.toggle("active", session === "morning");
+  document.getElementById("sess-evening").classList.toggle("active", session === "evening");
+}
+
+function setReadingMessage(type, message) {
+  const errEl = document.getElementById("reading-error");
+  const okEl = document.getElementById("reading-success");
+  errEl.classList.add("hidden");
+  okEl.classList.add("hidden");
+  errEl.textContent = "";
+  okEl.textContent = "";
+
+  if (!message) return;
+  const target = type === "error" ? errEl : okEl;
+  target.textContent = message;
+  target.classList.remove("hidden");
+}
+
+function resetReadingForm() {
+  const now = new Date();
+  document.getElementById("reading-form").reset();
+  document.getElementById("reading-time").value = localDateTimeString(now);
+  setSession(now.getHours() < 12 ? "morning" : "evening");
+  setReadingMessage(null, "");
+}
+
+function initReadingForm() {
+  document.getElementById("sess-morning").addEventListener("click", () => setSession("morning"));
+  document.getElementById("sess-evening").addEventListener("click", () => setSession("evening"));
+  document.getElementById("goto-report-btn").addEventListener("click", () => showView("report"));
+
+  document.getElementById("reading-time").addEventListener("change", (e) => {
+    const picked = new Date(e.target.value);
+    if (!isNaN(picked.getTime())) {
+      setSession(picked.getHours() < 12 ? "morning" : "evening");
+    }
+  });
+
+  document.getElementById("reading-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setReadingMessage(null, "");
+
+    const systolic = Number(document.getElementById("reading-sys").value);
+    const diastolic = Number(document.getElementById("reading-dia").value);
+    const pulseRaw = document.getElementById("reading-pulse").value.trim();
+    const pulse = pulseRaw ? Number(pulseRaw) : null;
+    const measuredAt = document.getElementById("reading-time").value || localDateTimeString(new Date());
+    const notes = document.getElementById("reading-notes").value.trim() || null;
+
+    // Client-side validation matching backend schemas.py
+    if (!systolic || systolic < 60 || systolic > 260) {
+      setReadingMessage("error", "Systolic must be between 60 and 260 mmHg.");
+      return;
+    }
+    if (!diastolic || diastolic < 30 || diastolic > 160) {
+      setReadingMessage("error", "Diastolic must be between 30 and 160 mmHg.");
+      return;
+    }
+    if (systolic <= diastolic) {
+      setReadingMessage("error", "Systolic (upper number) must be higher than diastolic.");
+      return;
+    }
+    if (pulse !== null && (pulse < 30 || pulse > 220)) {
+      setReadingMessage("error", "Pulse must be between 30 and 220 bpm.");
+      return;
+    }
+
+    const payload = {
+      systolic,
+      diastolic,
+      pulse,
+      session: state.session,
+      measured_at: measuredAt,
+      notes,
+    };
+
+    // Offline demo mode (when logged in with "Continue with offline demo")
+    if (state.token === "demo-token") {
+      state.demoReadings.unshift(payload);
+      const pulseText = pulse ? " · " + pulse + " bpm" : "";
+      document.getElementById("analysis-placeholder-text").textContent =
+        "Saved " + state.session + " reading: " + systolic + "/" + diastolic + " mmHg" + pulseText +
+        ". Part 4 will display your full classification and WHO lifestyle guidance here.";
+      resetReadingForm();
+      setReadingMessage("success", "Reading saved (offline demo).");
+      return;
+    }
+
+    const submitBtn = document.getElementById("reading-submit");
+    const originalLabel = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saving…";
+
+    try {
+      const result = await apiRequest("/readings", { method: "POST", body: payload });
+      const r = result.reading;
+      document.getElementById("analysis-placeholder-text").textContent =
+        "Saved " + r.session + " reading: " + r.systolic + "/" + r.diastolic + " mmHg (" + result.analysis.label + ").";
+      resetReadingForm();
+      setReadingMessage("success", "Reading saved and analysed.");
+    } catch (err) {
+      setReadingMessage("error", err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+    }
+  });
+}
+
 // ---------- Start ----------
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initAuth();
+  initReadingForm();
 
   if (state.token && state.user) {
     showApp();
