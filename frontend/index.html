@@ -150,11 +150,78 @@
             </form>
           </div>
 
-          <!-- Placeholder for Part 4 (Instant Analysis & WHO Guidance) -->
-          <div id="analysis-card" class="card placeholder-card">
-            <span class="badge badge-normal">Part 4</span>
-            <h2>Latest Analysis &amp; WHO Guidance</h2>
-            <p id="analysis-placeholder-text" class="muted">Record a reading to see your instant blood pressure analysis and WHO lifestyle guidance here.</p>
+          <!-- PART 4: Instant Analysis & WHO Guidance -->
+          <div id="analysis-card" class="card">
+            <div id="analysis-empty" class="empty-state">
+              <span class="badge badge-normal">Ready</span>
+              <h2>Latest Analysis &amp; WHO Guidance</h2>
+              <p class="muted">Record a reading to see your instant blood pressure classification and WHO lifestyle guidance.</p>
+            </div>
+
+            <div id="analysis-content" class="analysis-content hidden">
+              <div class="analysis-top">
+                <div>
+                  <p id="analysis-meta" class="small-text muted">Evening · Just now</p>
+                  <div class="bp-readout">
+                    <span id="analysis-bp" class="bp-hero">120 / 80</span>
+                    <span class="bp-unit muted">mmHg</span>
+                    <span id="analysis-pulse" class="bp-pulse muted"></span>
+                  </div>
+                </div>
+                <span id="analysis-badge" class="badge badge-normal">Normal</span>
+              </div>
+
+              <div id="analysis-banner" class="banner banner-normal"></div>
+
+              <div class="guidance-box">
+                <div class="guidance-head">
+                  <span class="eyebrow muted">WHO Lifestyle Guidance (RAG)</span>
+                  <span class="small-text muted">Grounded in WHO docs</span>
+                </div>
+                <ul id="analysis-advice" class="advice-list"></ul>
+                <div id="analysis-sources" class="source-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART 5: Morning vs Evening Comparison -->
+        <div id="comparison-card" class="card">
+          <div id="comparison-empty" class="compare-empty">
+            <h2>Morning vs Evening Comparison</h2>
+            <p class="muted">Record both a morning and an evening reading on the same day to compare your results.</p>
+          </div>
+
+          <div id="comparison-content" class="compare-content hidden">
+            <div class="compare-head">
+              <div>
+                <h2>Morning vs Evening Comparison</h2>
+                <p id="cmp-date" class="small-text muted">Today</p>
+              </div>
+              <span id="cmp-delta-pill" class="badge badge-normal">Same</span>
+            </div>
+
+            <div class="compare-grid">
+              <div class="compare-slot">
+                <span class="small-text muted">☀ Morning</span>
+                <strong id="cmp-morning-bp" class="compare-bp">120 / 80</strong>
+                <span id="cmp-morning-badge" class="badge badge-normal">Normal</span>
+              </div>
+
+              <div class="compare-slot">
+                <span class="small-text muted">Difference</span>
+                <strong id="cmp-diff-bp" class="compare-bp">0 / 0</strong>
+                <span id="cmp-pulse-diff" class="small-text muted">mmHg</span>
+              </div>
+
+              <div class="compare-slot">
+                <span class="small-text muted">☾ Evening</span>
+                <strong id="cmp-evening-bp" class="compare-bp">120 / 80</strong>
+                <span id="cmp-evening-badge" class="badge badge-normal">Normal</span>
+              </div>
+            </div>
+
+            <p id="cmp-summary" class="muted"></p>
           </div>
         </div>
       </section>
