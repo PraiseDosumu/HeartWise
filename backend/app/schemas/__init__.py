@@ -1,0 +1,106 @@
+
+from pydantic import BaseModel, Field
+from typing import Literal
+from datetime import date, datetime
+
+
+# INPUT SCHEMAS
+
+class RegistrationInput(BaseModel):
+    full_name: str
+    email: str
+    password: str
+
+
+class LoginInput(BaseModel):
+    email: str
+    password: str
+
+
+class ReadingSessionInput(BaseModel):
+    session: Literal["morning", "evening"]
+
+
+class BPMeasurementInput(BaseModel):
+    systolic: int
+    diastolic: int
+
+
+class SubmitMeasurementsInput(BaseModel):
+    session_id: int
+    measurements: list[BPMeasurementInput] = Field(min_length=2, max_length=2)
+
+
+# OUTPUT SCHEMAS
+
+class RegistrationResponse(BaseModel):
+    message: str
+
+
+class LoginResponse(BaseModel):
+    message: str
+    access_token: str
+    token_type: str
+
+
+class ReadingSessionResponse(BaseModel):
+    message: str
+    session: Literal["morning", "evening"]
+    session_date: date
+    session_id: int
+
+
+class BPMeasurementResponse(BaseModel):
+    measurement_number: int
+    systolic: int
+    diastolic: int
+    recorded_at: datetime
+
+
+class ReadingSessionHistory(BaseModel):
+    session: Literal["morning", "evening"]
+    session_date: date
+    measurements: list[BPMeasurementResponse]
+
+
+class ReadingHistoryResponse(BaseModel):
+    sessions: list[ReadingSessionHistory]
+
+
+class WeeklyPeriodAverage(BaseModel):
+    average_systolic: float | None
+    average_diastolic: float | None
+    measurement_count: int
+
+
+class DailyBPTrend(BaseModel):
+    date: date
+    morning_average_systolic: float | None
+    morning_average_diastolic: float | None
+    evening_average_systolic: float | None
+    evening_average_diastolic: float | None
+
+
+class WeeklySummaryResponse(BaseModel):
+    morning_average: WeeklyPeriodAverage
+    evening_average: WeeklyPeriodAverage
+    daily_trends: list[DailyBPTrend]
+
+
+class DashboardMeasurement(BaseModel):
+    session: Literal["morning", "evening"]
+    session_date: date
+    measurement_number: int
+    systolic: int
+    diastolic: int
+    recorded_at: datetime
+
+
+class TodaySessionStatus(BaseModel):
+    morning_completed: bool
+    evening_completed: bool
+
+
+class DashboardResponse(BaseModel):
+    latest_measurements: list[DashboardMeasurement]
+    today_sessions: TodaySessionStatus
