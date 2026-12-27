@@ -127,6 +127,12 @@ function saveSession(token, user) {
   localStorage.setItem("hw_user", JSON.stringify(user));
 }
 
+function showScreen(screenId) {
+  ["landing-screen", "auth-screen", "app-screen"].forEach((id) => {
+    document.getElementById(id).classList.toggle("hidden", id !== screenId);
+  });
+}
+
 function showApp() {
   const fullName = state.user && state.user.full_name ? state.user.full_name : "User";
   const firstName = fullName.trim().split(" ")[0];
@@ -137,8 +143,7 @@ function showApp() {
   resetReadingForm();
   loadTodayComparison();
 
-  document.getElementById("auth-screen").classList.add("hidden");
-  document.getElementById("app-screen").classList.remove("hidden");
+  showScreen("app-screen");
   showView("today");
 }
 
@@ -153,9 +158,31 @@ function logout() {
   document.getElementById("report-output").classList.add("hidden");
   document.getElementById("report-empty").classList.remove("hidden");
   document.getElementById("ask-result").classList.add("hidden");
-  document.getElementById("app-screen").classList.add("hidden");
-  document.getElementById("auth-screen").classList.remove("hidden");
   setAuthMode("login");
+  showScreen("landing-screen");
+}
+
+function startDemoSession() {
+  seedDemoReadings();
+  saveSession("demo-token", { id: 1, full_name: "David", email: "david@example.com" });
+  showApp();
+}
+
+function initLanding() {
+  document.getElementById("landing-login-btn").addEventListener("click", () => {
+    setAuthMode("login");
+    showScreen("auth-screen");
+  });
+  document.getElementById("landing-register-btn").addEventListener("click", () => {
+    setAuthMode("register");
+    showScreen("auth-screen");
+  });
+  document.getElementById("hero-start-btn").addEventListener("click", () => {
+    setAuthMode("register");
+    showScreen("auth-screen");
+  });
+  document.getElementById("hero-demo-btn").addEventListener("click", startDemoSession);
+  document.getElementById("auth-back-btn").addEventListener("click", () => showScreen("landing-screen"));
 }
 
 function initAuth() {
@@ -164,11 +191,7 @@ function initAuth() {
   document.getElementById("logout-btn").addEventListener("click", logout);
 
   // Offline demo login so the frontend can be tested before FastAPI is running
-  document.getElementById("demo-login-btn").addEventListener("click", () => {
-    seedDemoReadings();
-    saveSession("demo-token", { id: 1, full_name: "David", email: "david@example.com" });
-    showApp();
-  });
+  document.getElementById("demo-login-btn").addEventListener("click", startDemoSession);
 
   document.getElementById("auth-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1260,6 +1283,7 @@ function initAsk() {
 // ---------- Start ----------
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
+  initLanding();
   initAuth();
   initReadingForm();
   initHistory();
@@ -1268,5 +1292,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (state.token && state.user) {
     showApp();
+  } else {
+    showScreen("landing-screen");
   }
 });
