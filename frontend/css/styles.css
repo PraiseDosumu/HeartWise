@@ -296,6 +296,9 @@ h2 {
 }
 
 .btn-soft {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   background-color: rgba(22, 163, 74, 0.14);
   color: #16a34a;
   border: none;
@@ -826,6 +829,8 @@ h2 {
 }
 
 .btn-link {
+  display: inline-block;
+  text-decoration: none;
   background: transparent;
   border: none;
   color: var(--muted);
@@ -865,6 +870,8 @@ h2 {
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
+  color: inherit;
 }
 
 .brand-icon {
@@ -902,6 +909,9 @@ h2 {
 }
 
 .nav-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   background: transparent;
   border: none;
   padding: 6px 12px;
@@ -988,6 +998,10 @@ h2 {
 }
 
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   background-color: var(--brand);
   color: #ffffff;
   border: none;
@@ -1004,6 +1018,10 @@ h2 {
 }
 
 .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   background-color: transparent;
   color: var(--muted);
   border: 1px solid var(--border);
