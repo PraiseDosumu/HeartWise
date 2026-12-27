@@ -8,6 +8,8 @@ const state = {
   user: JSON.parse(localStorage.getItem("hw_user") || "null"),
   authMode: "login", // "login" | "register"
   session: "evening", // "morning" | "evening"
+  historyFilter: "all", // "all" | "morning" | "evening"
+  readings: [],
   demoReadings: [],
 };
 
@@ -71,6 +73,10 @@ function showView(activeView) {
       mobileBtn.classList.toggle("active", isActive);
     }
   });
+
+  if (activeView === "history") {
+    loadHistory();
+  }
 }
 
 function initNavigation() {
@@ -152,6 +158,7 @@ function initAuth() {
 
   // Offline demo login so the frontend can be tested before FastAPI is running
   document.getElementById("demo-login-btn").addEventListener("click", () => {
+    seedDemoReadings();
     saveSession("demo-token", { id: 1, full_name: "David", email: "david@example.com" });
     showApp();
   });
@@ -628,6 +635,7 @@ function renderComparison(comparison) {
 async function loadTodayComparison() {
   const todayStr = localDateTimeString(new Date()).slice(0, 10);
   if (state.token === "demo-token") {
+    seedDemoReadings();
     renderComparison(demoBuildComparison(todayStr));
     return;
   }
@@ -639,11 +647,216 @@ async function loadTodayComparison() {
   }
 }
 
+// ---------- Part 6: History View (Trend Chart & Filterable Table) ----------
+function seedDemoReadings() {
+  if (state.demoReadings.length > 0) return;
+
+  const sample = [
+    { daysAgo: 0, hour: 7, min: 30, session: "morning", sys: 124, dia: 80, pulse: 70, notes: "Before breakfast" },
+    { daysAgo: 1, hour: 19, min: 40, session: "evening", sys: 138, dia: 87, pulse: 75, notes: "After dinner" },
+    { daysAgo: 1, hour: 7, min: 20, session: "morning", sys: 126, dia: 80, pulse: 69, notes: "Rested 5 min" },
+    { daysAgo: 2, hour: 20, min: 0, session: "evening", sys: 141, dia: 89, pulse: 78, notes: "Busy workday" },
+    { daysAgo: 2, hour: 7, min: 35, session: "morning", sys: 128, dia: 82, pulse: 71, notes: "" },
+    { daysAgo: 3, hour: 19, min: 30, session: "evening", sys: 140, dia: 88, pulse: 77, notes: "" },
+    { daysAgo: 3, hour: 7, min: 15, session: "morning", sys: 131, dia: 83, pulse: 72, notes: "" },
+    { daysAgo: 4, hour: 19, min: 50, session: "evening", sys: 144, dia: 91, pulse: 79, notes: "Salty meal" },
+    { daysAgo: 4, hour: 7, min: 40, session: "morning", sys: 133, dia: 84, pulse: 73, notes: "" },
+  ];
+
+  const now = new Date();
+  state.demoReadings = sample.map((item, idx) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() - item.daysAgo);
+    d.setHours(item.hour, item.min, 0, 0);
+    return {
+      id: 1000 - idx,
+      systolic: item.sys,
+      diastolic: item.dia,
+      pulse: item.pulse,
+      session: item.session,
+      measured_at: localDateTimeString(d),
+      category: demoClassify(item.sys, item.dia),
+      notes: item.notes || null,
+    };
+  });
+}
+
+function setHistoryFilter(filter) {
+  state.historyFilter = filter;
+  ["all", "morning", "evening"].forEach((key) => {
+    document.getElementById("hist-filter-" + key).classList.toggle("active", key === filter);
+  });
+  renderHistory();
+}
+
+async function loadHistory() {
+  if (state.token === "demo-token") {
+    seedDemoReadings();
+    state.readings = [...state.demoReadings];
+    renderHistory();
+    return;
+  }
+
+  try {
+    state.readings = await apiRequest("/readings");
+    renderHistory();
+  } catch (err) {
+    document.getElementById("history-body").innerHTML = "";
+    document.getElementById("history-chart").innerHTML = "";
+    const emptyEl = document.getElementById("history-empty");
+    emptyEl.textContent = err.message;
+    emptyEl.classList.remove("hidden");
+  }
+}
+
+function renderHistory() {
+  const list =
+    state.historyFilter === "all"
+      ? state.readings
+      : state.readings.filter((r) => r.session === state.historyFilter);
+
+  renderHistoryChart(list);
+  renderHistoryTable(list);
+}
+
+function renderHistoryChart(list) {
+  const wrap = document.getElementById("history-chart");
+  if (!list.length) {
+    wrap.innerHTML = '<p class="empty-note muted">No readings to chart yet.</p>';
+    return;
+  }
+
+  const pts = [...list].reverse(); // oldest -> newest left to right
+  const W = 680;
+  const H = 210;
+  const padL = 40;
+  const padR = 16;
+  const padT = 16;
+  const padB = 26;
+  const minY = 55;
+  const maxY = 175;
+
+  const x = (i) =>
+    padL + (pts.length > 1 ? (i / (pts.length - 1)) * (W - padL - padR) : (W - padL - padR) / 2);
+  const y = (v) =>
+    padT + ((maxY - Math.max(minY, Math.min(maxY, v))) / (maxY - minY)) * (H - padT - padB);
+
+  const sysPoints = pts.map((p, i) => x(i).toFixed(1) + "," + y(p.systolic).toFixed(1)).join(" ");
+  const diaPoints = pts.map((p, i) => x(i).toFixed(1) + "," + y(p.diastolic).toFixed(1)).join(" ");
+  const limitY = y(135).toFixed(1);
+
+  const gridLines = [70, 90, 110, 130, 150, 170]
+    .map(
+      (v) =>
+        '<line x1="' + padL + '" y1="' + y(v).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y(v).toFixed(1) + '" stroke="#e2e8f0" stroke-width="1" />' +
+        '<text x="' + (padL - 8) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" fill="#64748b" font-size="12">' + v + "</text>"
+    )
+    .join("");
+
+  const dots = pts
+    .map(
+      (p, i) =>
+        '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.systolic).toFixed(1) + '" r="4" fill="#e11d48" />' +
+        '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.diastolic).toFixed(1) + '" r="4" fill="#3b82f6" />'
+    )
+    .join("");
+
+  wrap.innerHTML =
+    '<svg class="history-svg" viewBox="0 0 ' + W + " " + H + '">' +
+    gridLines +
+    '<line x1="' + padL + '" y1="' + limitY + '" x2="' + (W - padR) + '" y2="' + limitY + '" stroke="#f59e0b" stroke-dasharray="5,4" stroke-width="1.5" />' +
+    '<polyline fill="none" stroke="#e11d48" stroke-width="2.5" stroke-linejoin="round" points="' + sysPoints + '" />' +
+    '<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round" points="' + diaPoints + '" />' +
+    dots +
+    "</svg>";
+}
+
+function renderHistoryTable(list) {
+  const tbody = document.getElementById("history-body");
+  const emptyEl = document.getElementById("history-empty");
+  tbody.innerHTML = "";
+
+  if (!list.length) {
+    emptyEl.textContent = "No readings found for this filter.";
+    emptyEl.classList.remove("hidden");
+    return;
+  }
+
+  emptyEl.classList.add("hidden");
+
+  list.forEach((r) => {
+    const tr = document.createElement("tr");
+    const cssKey = CATEGORY_CSS[r.category] || "normal";
+    const label = DEMO_GUIDANCE[r.category] ? DEMO_GUIDANCE[r.category].label : r.category;
+
+    const tdDate = document.createElement("td");
+    tdDate.textContent = formatDateTime(r.measured_at);
+
+    const tdSess = document.createElement("td");
+    tdSess.className = "session-cell";
+    tdSess.textContent = r.session;
+
+    const tdBp = document.createElement("td");
+    tdBp.className = "bp-cell";
+    tdBp.textContent = r.systolic + " / " + r.diastolic;
+
+    const tdPulse = document.createElement("td");
+    tdPulse.textContent = r.pulse !== null && r.pulse !== undefined ? String(r.pulse) : "–";
+
+    const tdCat = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = "badge badge-" + cssKey;
+    badge.textContent = label;
+    tdCat.appendChild(badge);
+
+    const tdNotes = document.createElement("td");
+    tdNotes.className = "notes-cell";
+    tdNotes.textContent = r.notes || "–";
+
+    const tdAct = document.createElement("td");
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn-delete";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", () => deleteReading(r.id));
+    tdAct.appendChild(delBtn);
+
+    tr.append(tdDate, tdSess, tdBp, tdPulse, tdCat, tdNotes, tdAct);
+    tbody.appendChild(tr);
+  });
+}
+
+async function deleteReading(readingId) {
+  if (!confirm("Delete this reading?")) return;
+
+  if (state.token === "demo-token") {
+    state.demoReadings = state.demoReadings.filter((r) => r.id !== readingId);
+    state.readings = [...state.demoReadings];
+    renderHistory();
+    loadTodayComparison();
+    return;
+  }
+
+  try {
+    await apiRequest("/readings/" + readingId, { method: "DELETE" });
+    await loadHistory();
+    loadTodayComparison();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function initHistory() {
+  ["all", "morning", "evening"].forEach((key) => {
+    document.getElementById("hist-filter-" + key).addEventListener("click", () => setHistoryFilter(key));
+  });
+}
+
 // ---------- Start ----------
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initAuth();
   initReadingForm();
+  initHistory();
 
   if (state.token && state.user) {
     showApp();
