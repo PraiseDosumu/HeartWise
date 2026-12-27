@@ -543,6 +543,162 @@ h2 {
   font-size: 13px;
 }
 
+/* ---------- Part 7A: 7-Day Report ---------- */
+.report-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-output {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.report-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dist-bar {
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg);
+  overflow: hidden;
+  display: flex;
+}
+
+.dist-seg {
+  height: 100%;
+}
+
+.dist-low { background-color: #3b82f6; }
+.dist-normal { background-color: #16a34a; }
+.dist-high-normal { background-color: #eab308; }
+.dist-grade-1 { background-color: #ea580c; }
+.dist-grade-2 { background-color: #dc2626; }
+.dist-urgent { background-color: #be123c; }
+
+.dist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-summary {
+  white-space: pre-line;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.report-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.report-list-item:last-child {
+  border-bottom: none;
+}
+
+/* ---------- Part 7B: Ask HeartWise (RAG Q&A) ---------- */
+.ask-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.q-chip {
+  background-color: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.q-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.ask-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ask-result {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ask-question-title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
 .btn-full {
   width: 100%;
 }
@@ -838,6 +994,14 @@ h2 {
     justify-content: center;
     text-align: center;
   }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ask-row {
+    flex-direction: row;
+  }
 }
 
 @media (min-width: 768px) {
@@ -862,10 +1026,32 @@ h2 {
   .container {
     padding: 24px;
   }
+
+  .report-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (min-width: 1024px) {
   .dashboard-grid {
     grid-template-columns: 5fr 7fr;
+  }
+}
+
+/* ---------- Print Layout for 7-Day Report ---------- */
+@media print {
+  .topbar,
+  .footer,
+  .report-actions,
+  #report-history-card {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+  }
+
+  .card {
+    box-shadow: none;
   }
 }

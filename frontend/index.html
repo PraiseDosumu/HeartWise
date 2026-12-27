@@ -274,19 +274,110 @@
         </div>
       </section>
 
+      <!-- PART 7A: 7-Day Report View -->
       <section id="view-report" class="view hidden">
-        <div class="card placeholder-card">
+        <div class="report-header">
+          <div>
+            <p id="report-period" class="eyebrow muted">7-Day Home Monitoring Protocol</p>
+            <h1>Weekly Blood Pressure Report</h1>
+          </div>
+          <div class="report-actions">
+            <button id="generate-report-btn" class="btn-primary">Generate 7-Day Report</button>
+            <button id="print-report-btn" class="btn-outline">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <p id="report-error" class="form-error hidden"></p>
+
+        <div id="report-empty" class="card empty-state">
           <span class="badge badge-high-normal">7-Day Report</span>
-          <h2>Weekly Blood Pressure Report</h2>
-          <p class="muted">Part 7A (KPI Stat Cards, Distribution Bar &amp; WHO Priorities) will go here.</p>
+          <h2>Ready to summarise your week</h2>
+          <p class="muted">Click "Generate 7-Day Report" to see your 7-day averages, morning vs evening breakdown, trend, and WHO lifestyle priorities.</p>
+        </div>
+
+        <div id="report-output" class="report-output hidden">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="small-text muted">7-Day Average</span>
+              <strong id="rep-avg-bp" class="kpi-value">–</strong>
+              <span id="rep-avg-badge" class="badge badge-normal">Normal</span>
+            </div>
+
+            <div class="card kpi-card">
+              <span class="small-text muted">Morning Average</span>
+              <strong id="rep-morning-bp" class="kpi-value">–</strong>
+              <span id="rep-morning-note" class="small-text muted">–</span>
+            </div>
+
+            <div class="card kpi-card">
+              <span class="small-text muted">Evening Average</span>
+              <strong id="rep-evening-bp" class="kpi-value">–</strong>
+              <span id="rep-evening-note" class="small-text muted">–</span>
+            </div>
+
+            <div class="card kpi-card">
+              <span class="small-text muted">Adherence</span>
+              <strong id="rep-adherence" class="kpi-value">–</strong>
+              <span id="rep-adherence-note" class="small-text muted">of 14 expected</span>
+            </div>
+          </div>
+
+          <div id="rep-threshold-alert" class="banner banner-urgent hidden">
+            Your 7-day home average is at or above 135/85 mmHg, which is considered elevated for home measurements. Please share this report with a healthcare professional.
+          </div>
+
+          <div class="report-grid">
+            <div class="card report-panel">
+              <h2>Reading Distribution</h2>
+              <div id="rep-dist-bar" class="dist-bar"></div>
+              <div id="rep-dist-legend" class="dist-legend"></div>
+              <p id="rep-range-trend" class="small-text muted"></p>
+            </div>
+
+            <div class="card report-panel">
+              <h2>Summary &amp; WHO Priorities (RAG)</h2>
+              <div id="rep-summary" class="report-summary"></div>
+              <div id="rep-sources" class="source-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="report-history-card" class="card">
+          <div class="card-head">
+            <h2>Previous Reports</h2>
+            <span class="small-text muted">Saved 7-day logs</span>
+          </div>
+          <ul id="report-list" class="report-list"></ul>
+          <p id="report-list-empty" class="small-text muted">No saved reports yet.</p>
         </div>
       </section>
 
+      <!-- PART 7B: Ask HeartWise (RAG Q&A) -->
       <section id="view-ask" class="view hidden">
-        <div class="card placeholder-card">
-          <span class="badge badge-grade-1">Ask HeartWise</span>
-          <h2>Ask HeartWise (WHO Guidance)</h2>
-          <p class="muted">Part 7B (Starter Question Chips &amp; WHO Q&amp;A) will go here.</p>
+        <div>
+          <h1>Ask HeartWise</h1>
+          <p class="small-text muted">Ask lifestyle questions about managing blood pressure. Answers are grounded strictly in WHO documents.</p>
+        </div>
+
+        <div class="card ask-card">
+          <div class="chip-row">
+            <button id="ask-chip-salt" class="q-chip">How much salt should I eat per day?</button>
+            <button id="ask-chip-exercise" class="q-chip">What exercise helps lower blood pressure?</button>
+            <button id="ask-chip-measure" class="q-chip">How do I measure accurately at home?</button>
+          </div>
+
+          <form id="ask-form" class="ask-row">
+            <input id="ask-input" class="input" type="text" placeholder="Type a lifestyle question about blood pressure...">
+            <button id="ask-submit" class="btn-primary">Ask</button>
+          </form>
+
+          <p id="ask-error" class="form-error hidden"></p>
+
+          <div id="ask-result" class="ask-result hidden">
+            <p id="ask-question-title" class="ask-question-title"></p>
+            <ul id="ask-answer-list" class="advice-list"></ul>
+            <div id="ask-sources" class="source-list"></div>
+          </div>
         </div>
       </section>
     </main>

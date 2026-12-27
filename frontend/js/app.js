@@ -11,6 +11,7 @@ const state = {
   historyFilter: "all", // "all" | "morning" | "evening"
   readings: [],
   demoReadings: [],
+  demoReports: [],
 };
 
 // ---------- Shared API Helper ----------
@@ -76,6 +77,9 @@ function showView(activeView) {
 
   if (activeView === "history") {
     loadHistory();
+  }
+  if (activeView === "report") {
+    loadReports();
   }
 }
 
@@ -146,6 +150,9 @@ function logout() {
 
   resetAnalysisCard();
   renderComparison(null);
+  document.getElementById("report-output").classList.add("hidden");
+  document.getElementById("report-empty").classList.remove("hidden");
+  document.getElementById("ask-result").classList.add("hidden");
   document.getElementById("app-screen").classList.add("hidden");
   document.getElementById("auth-screen").classList.remove("hidden");
   setAuthMode("login");
@@ -851,12 +858,413 @@ function initHistory() {
   });
 }
 
+// ---------- Part 7A: 7-Day Report ----------
+function setReportError(message) {
+  const errEl = document.getElementById("report-error");
+  if (!message) {
+    errEl.textContent = "";
+    errEl.classList.add("hidden");
+    return;
+  }
+  errEl.textContent = message;
+  errEl.classList.remove("hidden");
+}
+
+function avgValues(nums) {
+  if (!nums.length) return null;
+  const sum = nums.reduce((acc, v) => acc + v, 0);
+  return Math.round((sum / nums.length) * 10) / 10;
+}
+
+function demoBuildReport() {
+  seedDemoReadings();
+  const list = [...state.demoReadings];
+  if (!list.length) return null;
+
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(end.getDate() - 6);
+  const startStr = localDateTimeString(start).slice(0, 10);
+  const endStr = localDateTimeString(end).slice(0, 10);
+
+  const morning = list.filter((r) => r.session === "morning");
+  const evening = list.filter((r) => r.session === "evening");
+
+  const avgSys = avgValues(list.map((r) => r.systolic));
+  const avgDia = avgValues(list.map((r) => r.diastolic));
+  const mSys = avgValues(morning.map((r) => r.systolic));
+  const mDia = avgValues(morning.map((r) => r.diastolic));
+  const eSys = avgValues(evening.map((r) => r.systolic));
+  const eDia = avgValues(evening.map((r) => r.diastolic));
+
+  const avgCat = demoClassify(Math.round(avgSys), Math.round(avgDia));
+  const avgLabel = DEMO_GUIDANCE[avgCat].label;
+  const aboveHome = avgSys >= 135 || avgDia >= 85;
+
+  const categoryCounts = {};
+  list.forEach((r) => {
+    categoryCounts[r.category] = (categoryCounts[r.category] || 0) + 1;
+  });
+
+  const sysList = list.map((r) => r.systolic);
+  const stats = {
+    days: 7,
+    readings_count: list.length,
+    expected_readings: 14,
+    adherence_pct: Math.round((1000 * list.length) / 14) / 10,
+    overall: {
+      count: list.length,
+      systolic: { avg: avgSys, min: Math.min(...sysList), max: Math.max(...sysList) },
+      diastolic: { avg: avgDia },
+    },
+    morning: {
+      count: morning.length,
+      systolic: mSys !== null ? { avg: mSys } : null,
+      diastolic: mDia !== null ? { avg: mDia } : null,
+    },
+    evening: {
+      count: evening.length,
+      systolic: eSys !== null ? { avg: eSys } : null,
+      diastolic: eDia !== null ? { avg: eDia } : null,
+    },
+    morning_vs_evening:
+      mSys !== null && eSys !== null
+        ? {
+            systolic_diff: Math.round((eSys - mSys) * 10) / 10,
+            diastolic_diff: Math.round((eDia - mDia) * 10) / 10,
+          }
+        : null,
+    average_category: avgCat,
+    average_category_label: avgLabel,
+    category_counts: categoryCounts,
+    systolic_trend_per_day: -1.2,
+    above_home_threshold: aboveHome,
+    sources: [
+      { source: "WHO HEARTS Healthy-Lifestyle Module", page: 14 },
+      { source: "WHO Salt Reduction Fact Sheet", page: null },
+    ],
+  };
+
+  const summary =
+    "Over 7 days you recorded " +
+    list.length +
+    " of 14 expected readings. Your average blood pressure was " +
+    Math.round(avgSys) +
+    "/" +
+    Math.round(avgDia) +
+    " mmHg (" +
+    avgLabel +
+    ").\n\n" +
+    "WHO Priorities for Next Week:\n" +
+    "• Keep salt intake below 5 g (under 1 teaspoon) per day, especially at evening meals.\n" +
+    "• Rest quietly for 5 minutes before measuring to keep morning and evening conditions consistent.\n" +
+    "• Aim for 150 minutes of moderate physical activity (such as brisk walking) across the week.";
+
+  return {
+    id: Date.now(),
+    period_start: startStr,
+    period_end: endStr,
+    stats,
+    summary,
+    created_at: localDateTimeString(end),
+  };
+}
+
+function renderReport(report) {
+  const s = report.stats;
+  const fmtAvg = (block) =>
+    block && block.systolic && block.diastolic
+      ? Math.round(block.systolic.avg) + " / " + Math.round(block.diastolic.avg)
+      : "–";
+
+  document.getElementById("report-period").textContent =
+    report.period_start + " → " + report.period_end + " · 7-Day Home Protocol";
+
+  document.getElementById("rep-avg-bp").textContent = fmtAvg(s.overall);
+  const avgCss = CATEGORY_CSS[s.average_category] || "normal";
+  const avgBadge = document.getElementById("rep-avg-badge");
+  avgBadge.textContent = s.average_category_label || "–";
+  avgBadge.className = "badge badge-" + avgCss;
+
+  document.getElementById("rep-morning-bp").textContent = fmtAvg(s.morning);
+  document.getElementById("rep-morning-note").textContent =
+    (s.morning ? s.morning.count : 0) + " morning reading(s)";
+
+  document.getElementById("rep-evening-bp").textContent = fmtAvg(s.evening);
+  document.getElementById("rep-evening-note").textContent =
+    s.morning_vs_evening
+      ? signedNumber(Math.round(s.morning_vs_evening.systolic_diff)) + " mmHg vs morning"
+      : (s.evening ? s.evening.count : 0) + " evening reading(s)";
+
+  document.getElementById("rep-adherence").textContent =
+    s.readings_count + " / " + s.expected_readings;
+  document.getElementById("rep-adherence-note").textContent = s.adherence_pct + "% complete";
+
+  document
+    .getElementById("rep-threshold-alert")
+    .classList.toggle("hidden", !s.above_home_threshold);
+
+  // Stacked category distribution bar
+  const bar = document.getElementById("rep-dist-bar");
+  const legend = document.getElementById("rep-dist-legend");
+  bar.innerHTML = "";
+  legend.innerHTML = "";
+  const counts = s.category_counts || {};
+  const total = s.readings_count || 1;
+
+  Object.keys(counts).forEach((cat) => {
+    const count = counts[cat];
+    const cssKey = CATEGORY_CSS[cat] || "normal";
+    const label = DEMO_GUIDANCE[cat] ? DEMO_GUIDANCE[cat].label : cat;
+
+    const seg = document.createElement("div");
+    seg.className = "dist-seg dist-" + cssKey;
+    seg.style.width = ((count / total) * 100).toFixed(1) + "%";
+    bar.appendChild(seg);
+
+    const pill = document.createElement("span");
+    pill.className = "badge badge-" + cssKey;
+    pill.textContent = label + " (" + count + ")";
+    legend.appendChild(pill);
+  });
+
+  const rangeText =
+    s.overall && s.overall.systolic
+      ? "Systolic range: " + s.overall.systolic.min + "–" + s.overall.systolic.max + " mmHg"
+      : "";
+  const trendText =
+    s.systolic_trend_per_day !== null && s.systolic_trend_per_day !== undefined
+      ? " · Trend: " + signedNumber(s.systolic_trend_per_day) + " mmHg/day"
+      : "";
+  document.getElementById("rep-range-trend").textContent = rangeText + trendText;
+
+  document.getElementById("rep-summary").textContent = report.summary || "";
+
+  const srcWrap = document.getElementById("rep-sources");
+  srcWrap.innerHTML = "";
+  (s.sources || []).forEach((item) => {
+    const chip = document.createElement("span");
+    chip.className = "source-chip";
+    chip.textContent = item.page ? item.source + ", p. " + item.page : item.source;
+    srcWrap.appendChild(chip);
+  });
+
+  document.getElementById("report-empty").classList.add("hidden");
+  document.getElementById("report-output").classList.remove("hidden");
+}
+
+function renderReportList(reports) {
+  const listEl = document.getElementById("report-list");
+  const emptyEl = document.getElementById("report-list-empty");
+  listEl.innerHTML = "";
+
+  if (!reports.length) {
+    emptyEl.classList.remove("hidden");
+    return;
+  }
+  emptyEl.classList.add("hidden");
+
+  reports.forEach((rep) => {
+    const li = document.createElement("li");
+    li.className = "report-list-item";
+
+    const span = document.createElement("span");
+    span.textContent = rep.period_start + " → " + rep.period_end;
+
+    const btn = document.createElement("button");
+    btn.className = "btn-link";
+    btn.textContent = "View report";
+    btn.addEventListener("click", async () => {
+      if (state.token === "demo-token") {
+        renderReport(rep);
+        return;
+      }
+      try {
+        renderReport(await apiRequest("/reports/" + rep.id));
+      } catch (err) {
+        setReportError(err.message);
+      }
+    });
+
+    li.append(span, btn);
+    listEl.appendChild(li);
+  });
+}
+
+async function loadReports() {
+  setReportError("");
+  if (state.token === "demo-token") {
+    renderReportList(state.demoReports);
+    return;
+  }
+  try {
+    renderReportList(await apiRequest("/reports"));
+  } catch (err) {
+    setReportError(err.message);
+  }
+}
+
+function initReport() {
+  document.getElementById("print-report-btn").addEventListener("click", () => window.print());
+
+  document.getElementById("generate-report-btn").addEventListener("click", async () => {
+    setReportError("");
+
+    if (state.token === "demo-token") {
+      const rep = demoBuildReport();
+      if (!rep) {
+        setReportError("Record at least one reading before generating a report.");
+        return;
+      }
+      state.demoReports.unshift(rep);
+      renderReport(rep);
+      renderReportList(state.demoReports);
+      return;
+    }
+
+    const btn = document.getElementById("generate-report-btn");
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Generating…";
+
+    try {
+      const report = await apiRequest("/reports", { method: "POST", body: {} });
+      renderReport(report);
+      await loadReports();
+    } catch (err) {
+      setReportError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  });
+}
+
+// ---------- Part 7B: Ask HeartWise (RAG Q&A) ----------
+const DEMO_QA = {
+  salt: {
+    answer:
+      "• WHO recommends consuming less than 5 grams of salt (just under 1 teaspoon, or under 2 g of sodium) per day for adults.\n• Limit processed foods, packaged snacks, and salty condiments; season meals with herbs, spices, or lemon instead.\n• HeartWise provides general health information and does not replace advice from a healthcare professional.",
+    sources: [{ source: "WHO Salt Reduction Fact Sheet", page: null }],
+  },
+  exercise: {
+    answer:
+      "• WHO recommends 150–300 minutes of moderate aerobic activity (such as brisk walking or cycling) per week for adults.\n• Add muscle-strengthening activities on 2 or more days each week and limit prolonged sitting.\n• HeartWise provides general health information and does not replace advice from a healthcare professional.",
+    sources: [{ source: "WHO Guidelines on Physical Activity (2020)", page: null }],
+  },
+  measure: {
+    answer:
+      "• Sit quietly for 5 minutes with your back supported and feet flat on the floor before measuring.\n• Rest your arm on a flat surface at heart level and avoid caffeine, exercise, or tobacco for 30 minutes beforehand.\n• Take readings at roughly the same time each morning and evening.\n• HeartWise provides general health information and does not replace advice from a healthcare professional.",
+    sources: [{ source: "WHO HEARTS Technical Package", page: 12 }],
+  },
+  default: {
+    answer:
+      "• WHO recommends five key lifestyle measures to manage blood pressure: reducing salt under 5 g/day, eating more fruits and vegetables, getting regular physical activity, avoiding tobacco, and limiting alcohol.\n• HeartWise provides general health information and does not replace advice from a healthcare professional.",
+    sources: [{ source: "WHO Hypertension Fact Sheet", page: null }],
+  },
+};
+
+function demoAnswerQuestion(question) {
+  const q = question.toLowerCase();
+  if (q.includes("salt") || q.includes("sodium")) return DEMO_QA.salt;
+  if (q.includes("exerc") || q.includes("walk") || q.includes("activ")) return DEMO_QA.exercise;
+  if (q.includes("measur") || q.includes("cuff") || q.includes("accurat")) return DEMO_QA.measure;
+  return DEMO_QA.default;
+}
+
+function renderAskAnswer(question, data) {
+  document.getElementById("ask-question-title").textContent = question;
+
+  const listEl = document.getElementById("ask-answer-list");
+  listEl.innerHTML = "";
+  String(data.answer || "")
+    .split("\n")
+    .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+    .filter(Boolean)
+    .forEach((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      listEl.appendChild(li);
+    });
+
+  const srcWrap = document.getElementById("ask-sources");
+  srcWrap.innerHTML = "";
+  (data.sources || []).forEach((item) => {
+    const chip = document.createElement("span");
+    chip.className = "source-chip";
+    chip.textContent = item.page ? item.source + ", p. " + item.page : item.source;
+    srcWrap.appendChild(chip);
+  });
+
+  document.getElementById("ask-result").classList.remove("hidden");
+}
+
+async function submitQuestion(question) {
+  const errEl = document.getElementById("ask-error");
+  errEl.classList.add("hidden");
+  errEl.textContent = "";
+
+  const trimmed = question.trim();
+  if (trimmed.length < 3) {
+    errEl.textContent = "Please enter at least 3 characters.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  if (state.token === "demo-token") {
+    renderAskAnswer(trimmed, demoAnswerQuestion(trimmed));
+    return;
+  }
+
+  const btn = document.getElementById("ask-submit");
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Asking…";
+
+  try {
+    const data = await apiRequest("/advice/ask", { method: "POST", body: { question: trimmed } });
+    renderAskAnswer(trimmed, data);
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+function initAsk() {
+  const chips = [
+    "ask-chip-salt",
+    "ask-chip-exercise",
+    "ask-chip-measure",
+  ];
+  chips.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("click", () => {
+        const q = el.textContent;
+        document.getElementById("ask-input").value = q;
+        submitQuestion(q);
+      });
+    }
+  });
+
+  document.getElementById("ask-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("ask-input");
+    submitQuestion(input.value);
+  });
+}
+
 // ---------- Start ----------
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initAuth();
   initReadingForm();
   initHistory();
+  initReport();
+  initAsk();
 
   if (state.token && state.user) {
     showApp();
