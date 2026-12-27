@@ -1,0 +1,127 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7-Day Report – HeartWise</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/app.js" defer></script>
+</head>
+<body>
+  <div id="app-screen" class="app-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="dashboard.html">
+          <span class="brand-icon">♥</span>
+          <span class="brand-name">HeartWise</span>
+        </a>
+
+        <nav class="desktop-nav">
+          <a id="nav-today" class="nav-btn" href="dashboard.html">Today</a>
+          <a id="nav-history" class="nav-btn" href="history.html">History</a>
+          <a id="nav-report" class="nav-btn active" href="report.html">7-Day Report</a>
+          <a id="nav-ask" class="nav-btn" href="ask.html">Ask HeartWise</a>
+        </nav>
+
+        <div class="user-controls">
+          <div class="user-pill">
+            <span id="user-initial" class="user-avatar">D</span>
+            <span id="user-name">David</span>
+          </div>
+          <button id="logout-btn" class="btn-outline">Log out</button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav">
+        <a id="mnav-today" class="nav-btn" href="dashboard.html">Today</a>
+        <a id="mnav-history" class="nav-btn" href="history.html">History</a>
+        <a id="mnav-report" class="nav-btn active" href="report.html">7-Day Report</a>
+        <a id="mnav-ask" class="nav-btn" href="ask.html">Ask HeartWise</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="view-report" class="view">
+        <div class="report-header">
+          <div>
+            <p id="report-period" class="eyebrow muted">7-Day Home Monitoring Protocol</p>
+            <h1>Weekly Blood Pressure Report</h1>
+          </div>
+          <div class="report-actions">
+            <button id="generate-report-btn" class="btn-primary">Generate 7-Day Report</button>
+            <button id="print-report-btn" class="btn-outline">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <p id="report-error" class="form-error hidden"></p>
+
+        <div id="report-empty" class="card empty-state">
+          <span class="badge badge-high-normal">7-Day Report</span>
+          <h2>Ready to summarise your week</h2>
+          <p class="muted">Click "Generate 7-Day Report" to see your 7-day averages, morning vs evening breakdown, trend, and WHO lifestyle priorities.</p>
+        </div>
+
+        <div id="report-output" class="report-output hidden">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="small-text muted">7-Day Average</span>
+              <strong id="rep-avg-bp" class="kpi-value">–</strong>
+              <span id="rep-avg-badge" class="badge badge-normal">Normal</span>
+            </div>
+
+            <div class="card kpi-card">
+              <span class="small-text muted">Morning Average</span>
+              <strong id="rep-morning-bp" class="kpi-value">–</strong>
+              <span id="rep-morning-note" class="small-text muted">–</span>
+            </div>
+
+            <div class="card kpi-card">
+              <span class="small-text muted">Evening Average</span>
+              <strong id="rep-evening-bp" class="kpi-value">–</strong>
+              <span id="rep-evening-note" class="small-text muted">–</span>
+            </div>
+
+            <div class="card kpi-card">
+              <span class="small-text muted">Adherence</span>
+              <strong id="rep-adherence" class="kpi-value">–</strong>
+              <span id="rep-adherence-note" class="small-text muted">of 14 expected</span>
+            </div>
+          </div>
+
+          <div id="rep-threshold-alert" class="banner banner-urgent hidden">
+            Your 7-day home average is at or above 135/85 mmHg, which is considered elevated for home measurements. Please share this report with a healthcare professional.
+          </div>
+
+          <div class="report-grid">
+            <div class="card report-panel">
+              <h2>Reading Distribution</h2>
+              <div id="rep-dist-bar" class="dist-bar"></div>
+              <div id="rep-dist-legend" class="dist-legend"></div>
+              <p id="rep-range-trend" class="small-text muted"></p>
+            </div>
+
+            <div class="card report-panel">
+              <h2>Summary &amp; WHO Priorities (RAG)</h2>
+              <div id="rep-summary" class="report-summary"></div>
+              <div id="rep-sources" class="source-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="report-history-card" class="card">
+          <div class="card-head">
+            <h2>Previous Reports</h2>
+            <span class="small-text muted">Saved 7-day logs</span>
+          </div>
+          <ul id="report-list" class="report-list"></ul>
+          <p id="report-list-empty" class="small-text muted">No saved reports yet.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
+    </footer>
+  </div>
+</body>
+</html>
