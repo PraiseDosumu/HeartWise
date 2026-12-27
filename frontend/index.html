@@ -8,73 +8,122 @@
   <script src="js/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-icon">♥</span>
-        <span class="brand-name">HeartWise</span>
+  <!-- ========== PART 2: AUTHENTICATION SCREEN ========== -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="card auth-card">
+      <div class="auth-header">
+        <div class="brand-icon auth-logo">♥</div>
+        <h1>HeartWise</h1>
+        <p class="muted">Track your blood pressure and get WHO-based lifestyle guidance.</p>
       </div>
 
-      <nav class="desktop-nav">
-        <button id="nav-today" class="nav-btn active">Today</button>
-        <button id="nav-history" class="nav-btn">History</button>
-        <button id="nav-report" class="nav-btn">7-Day Report</button>
-        <button id="nav-ask" class="nav-btn">Ask HeartWise</button>
-      </nav>
+      <div class="segmented">
+        <button id="auth-tab-login" class="segmented-btn active">Log in</button>
+        <button id="auth-tab-register" class="segmented-btn">Create account</button>
+      </div>
 
-      <div class="user-controls">
-        <div class="user-pill">
-          <span id="user-initial" class="user-avatar">D</span>
-          <span id="user-name">David</span>
+      <form id="auth-form" class="form">
+        <div id="auth-name-field" class="field hidden">
+          <label class="field-label">Full name</label>
+          <input id="auth-name" class="input" type="text" placeholder="David Okafor">
         </div>
-        <button id="logout-btn" class="btn-outline">Log out</button>
+
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input id="auth-email" class="input" type="email" placeholder="david@example.com">
+        </div>
+
+        <div class="field">
+          <label class="field-label">Password</label>
+          <input id="auth-password" class="input" type="password" placeholder="At least 8 characters">
+        </div>
+
+        <p id="auth-error" class="form-error hidden"></p>
+
+        <button id="auth-submit" class="btn-primary btn-full">Log in</button>
+      </form>
+
+      <div class="auth-divider">
+        <button id="demo-login-btn" class="btn-link">Continue with offline demo (David)</button>
       </div>
+
+      <p class="auth-disclaimer muted">
+        General health information only — not a substitute for professional medical advice.
+      </p>
     </div>
+  </section>
 
-    <nav class="mobile-nav">
-      <button id="mnav-today" class="nav-btn active">Today</button>
-      <button id="mnav-history" class="nav-btn">History</button>
-      <button id="mnav-report" class="nav-btn">7-Day Report</button>
-      <button id="mnav-ask" class="nav-btn">Ask HeartWise</button>
-    </nav>
-  </header>
+  <!-- ========== PART 1: APP SHELL ========== -->
+  <div id="app-screen" class="app-screen hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-icon">♥</span>
+          <span class="brand-name">HeartWise</span>
+        </div>
 
-  <main class="container">
-    <section id="view-today" class="view">
-      <div class="card placeholder-card">
-        <span class="badge badge-normal">Today</span>
-        <h2>Today Dashboard</h2>
-        <p class="muted">Parts 3, 4 &amp; 5 (Record a Reading, Instant Analysis &amp; Morning vs Evening Comparison) will go here.</p>
+        <nav class="d
+        esktop-nav">
+          <button id="nav-today" class="nav-btn active">Today</button>
+          <button id="nav-history" class="nav-btn">History</button>
+          <button id="nav-report" class="nav-btn">7-Day Report</button>
+          <button id="nav-ask" class="nav-btn">Ask HeartWise</button>
+        </nav>
+
+        <div class="user-controls">
+          <div class="user-pill">
+            <span id="user-initial" class="user-avatar">D</span>
+            <span id="user-name">David</span>
+          </div>
+          <button id="logout-btn" class="btn-outline">Log out</button>
+        </div>
       </div>
-    </section>
 
-    <section id="view-history" class="view hidden">
-      <div class="card placeholder-card">
-        <span class="badge badge-low">History</span>
-        <h2>Blood Pressure History</h2>
-        <p class="muted">Part 6 (Trend Chart &amp; Filterable Readings Table) will go here.</p>
-      </div>
-    </section>
+      <nav class="mobile-nav">
+        <button id="mnav-today" class="nav-btn active">Today</button>
+        <button id="mnav-history" class="nav-btn">History</button>
+        <button id="mnav-report" class="nav-btn">7-Day Report</button>
+        <button id="mnav-ask" class="nav-btn">Ask HeartWise</button>
+      </nav>
+    </header>
 
-    <section id="view-report" class="view hidden">
-      <div class="card placeholder-card">
-        <span class="badge badge-high-normal">7-Day Report</span>
-        <h2>Weekly Blood Pressure Report</h2>
-        <p class="muted">Part 7A (KPI Stat Cards, Distribution Bar &amp; WHO Priorities) will go here.</p>
-      </div>
-    </section>
+    <main class="container">
+      <section id="view-today" class="view">
+        <div class="card placeholder-card">
+          <span class="badge badge-normal">Today</span>
+          <h2>Today Dashboard</h2>
+          <p class="muted">Parts 3, 4 &amp; 5 (Record a Reading, Instant Analysis &amp; Morning vs Evening Comparison) will go here.</p>
+        </div>
+      </section>
 
-    <section id="view-ask" class="view hidden">
-      <div class="card placeholder-card">
-        <span class="badge badge-grade-1">Ask HeartWise</span>
-        <h2>Ask HeartWise (WHO Guidance)</h2>
-        <p class="muted">Part 7B (Starter Question Chips &amp; WHO Q&amp;A) will go here.</p>
-      </div>
-    </section>
-  </main>
+      <section id="view-history" class="view hidden">
+        <div class="card placeholder-card">
+          <span class="badge badge-low">History</span>
+          <h2>Blood Pressure History</h2>
+          <p class="muted">Part 6 (Trend Chart &amp; Filterable Readings Table) will go here.</p>
+        </div>
+      </section>
 
-  <footer class="footer">
-    HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
-  </footer>
+      <section id="view-report" class="view hidden">
+        <div class="card placeholder-card">
+          <span class="badge badge-high-normal">7-Day Report</span>
+          <h2>Weekly Blood Pressure Report</h2>
+          <p class="muted">Part 7A (KPI Stat Cards, Distribution Bar &amp; WHO Priorities) will go here.</p>
+        </div>
+      </section>
+
+      <section id="view-ask" class="view hidden">
+        <div class="card placeholder-card">
+          <span class="badge badge-grade-1">Ask HeartWise</span>
+          <h2>Ask HeartWise (WHO Guidance)</h2>
+          <p class="muted">Part 7B (Starter Question Chips &amp; WHO Q&amp;A) will go here.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
+    </footer>
+  </div>
 </body>
 </html>
