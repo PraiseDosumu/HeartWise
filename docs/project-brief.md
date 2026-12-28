@@ -236,3 +236,61 @@ heartwise/
 
 > [!WARNING]
 > Add a clear medical disclaimer on every screen and generated response: HeartWise is for general health information only and does not replace professional medical advice.
+
+---
+
+## 10. Backend implementation contract and current frontend alignment
+
+The browser client in `frontend/js/` calls the API under `/api`. The backend exposes the
+following routes so request paths and response shapes are shared across the team:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/auth/register` | Register and return `{access_token, token_type, user}` |
+| POST | `/api/auth/login` | Authenticate and return `{access_token, token_type, user}` |
+| GET | `/api/auth/me` | Return the authenticated user's profile |
+| POST, GET | `/api/readings` | Save an analyzed measurement or list readings |
+| GET | `/api/readings/compare?day=YYYY-MM-DD` | Compare that day's morning/evening readings |
+| DELETE | `/api/readings/{id}` | Delete an owned reading |
+| POST, GET | `/api/reports` | Generate a saved 7-day report or list saved reports |
+| GET | `/api/reports/{id}` | Fetch an owned report |
+| POST | `/api/advice/ask` | RAG integration point; unavailable until the RAG service is connected |
+| POST, GET | `/api/moods` | Create an optional daily mood entry or list entries |
+| PUT | `/api/moods/{entry_date}` | Create or update the authenticated user's entry for that date |
+| DELETE | `/api/moods/{id}` | Delete an owned mood entry |
+
+All user-specific routes require a Bearer access token. The frontend stores the returned
+`user` object and token; registration therefore returns the same shape as login. Backend
+validation is authoritative even when the browser also validates inputs.
+
+### Measurement protocol for the current UI
+
+The current dashboard submits one measurement per morning/evening session, so the MVP API
+accepts one measurement in each session and rejects a duplicate session for the same date.
+That produces 14 expected measurements over seven days, matching the current report UI.
+The AHA recommendation to take two readings one minute apart is valuable, but changing to
+two entries per session requires a coordinated frontend/API/report update; it is not
+silently treated as implemented by this MVP.
+
+### Mood check-in scope
+
+Mood is a separate, optional user-owned daily record: one of five self-reported mood levels,
+up to five optional descriptive tags, and an optional short note. It is not a diagnosis,
+mental-health screening, or RAG input. The API supports create, update, date-filtered
+history, and deletion. The frontend should explain the purpose and voluntary nature of the
+check-in before collecting this sensitive information.
+
+### Ownership and responsibilities
+
+- `security/auth.py` owns password hashing, token creation, and current-user validation.
+- `services/classifier.py` deterministically classifies blood-pressure measurements and
+  produces hard-coded urgent messaging; it does not call an LLM.
+- `services/comparison.py` and `services/report.py` own derived metrics used by the UI.
+- `app/rag/` remains the RAG teammate's responsibility. The API makes the handoff explicit;
+  until the integration is connected, advice requests return HTTP 503 and reading results
+  state that WHO lifestyle guidance is not yet available.
+- The database defaults to local SQLite for development. Configure `DATABASE_URL` for the
+  MySQL setup described above, and set a strong, private `SECRET_KEY` before using real
+  accounts. `Base.metadata.create_all()` creates missing tables but does not migrate an
+  existing schema; apply a migration or use a clean development database after model changes.
