@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask HeartWise – HeartWise</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script type="module" src="../js/ask.js"></script>
+</head>
+<body>
+  <div id="app-screen" class="app-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="dashboard.html">
+          <span class="brand-icon">♥</span>
+          <span class="brand-name">HeartWise</span>
+        </a>
+
+        <nav class="desktop-nav">
+          <a id="nav-today" class="nav-btn" href="dashboard.html">Today</a>
+          <a id="nav-history" class="nav-btn" href="history.html">History</a>
+          <a id="nav-report" class="nav-btn" href="report.html">7-Day Report</a>
+          <a id="nav-ask" class="nav-btn active" href="ask.html">Ask HeartWise</a>
+        </nav>
+
+        <div class="user-controls">
+          <div class="user-pill">
+            <span id="user-initial" class="user-avatar">D</span>
+            <span id="user-name">David</span>
+          </div>
+          <button id="logout-btn" class="btn-outline">Log out</button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav">
+        <a id="mnav-today" class="nav-btn" href="dashboard.html">Today</a>
+        <a id="mnav-history" class="nav-btn" href="history.html">History</a>
+        <a id="mnav-report" class="nav-btn" href="report.html">7-Day Report</a>
+        <a id="mnav-ask" class="nav-btn active" href="ask.html">Ask HeartWise</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="view-ask" class="view">
+        <div>
+          <h1>Ask HeartWise</h1>
+          <p class="small-text muted">Ask lifestyle questions about managing blood pressure. Answers are grounded strictly in WHO documents.</p>
+        </div>
+
+        <div class="card ask-card">
+          <div class="chip-row">
+            <button id="ask-chip-salt" class="q-chip">How much salt should I eat per day?</button>
+            <button id="ask-chip-exercise" class="q-chip">What exercise helps lower blood pressure?</button>
+            <button id="ask-chip-measure" class="q-chip">How do I measure accurately at home?</button>
+          </div>
+
+          <form id="ask-form" class="ask-row">
+            <input id="ask-input" class="input" type="text" placeholder="Type a lifestyle question about blood pressure...">
+            <button id="ask-submit" class="btn-primary">Ask</button>
+          </form>
+
+          <p id="ask-error" class="form-error hidden"></p>
+
+          <div id="ask-result" class="ask-result hidden">
+            <p id="ask-question-title" class="ask-question-title"></p>
+            <ul id="ask-answer-list" class="advice-list"></ul>
+            <div id="ask-sources" class="source-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
+    </footer>
+  </div>
+</body>
+</html>

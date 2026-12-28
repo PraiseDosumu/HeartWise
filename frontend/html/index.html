@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeartWise – Blood Pressure Companion</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script type="module" src="../js/landing.js"></script>
+</head>
+<body>
+  <div id="landing-screen" class="landing-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-icon">♥</span>
+          <span class="brand-name">HeartWise</span>
+        </a>
+        <div class="landing-actions">
+          <a id="landing-login-btn" class="btn-outline" href="auth.html">Log in</a>
+          <a id="landing-register-btn" class="btn-primary btn-sm" href="auth.html?mode=register">Get started</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container landing-main">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="badge badge-normal">WHO-Guided Blood Pressure Companion</span>
+          <h1 class="hero-title">Track your blood pressure with clarity and confidence.</h1>
+          <p class="hero-subtitle muted">
+            Record morning and evening readings, get instant rule-based analysis, receive lifestyle guidance grounded in World Health Organization documents, and generate 7-day reports for your doctor.
+          </p>
+          <div class="hero-cta">
+            <a id="hero-start-btn" class="btn-primary" href="auth.html?mode=register">Get started free</a>
+            <button id="hero-demo-btn" class="btn-outline btn-lg">Try offline demo</button>
+          </div>
+        </div>
+
+        <div class="card hero-preview">
+          <div class="hero-preview-top">
+            <div>
+              <p class="small-text muted">Morning Check-in · Today</p>
+              <div class="bp-readout">
+                <span class="bp-hero">124 / 80</span>
+                <span class="bp-unit muted">mmHg</span>
+              </div>
+            </div>
+            <span class="badge badge-normal">Normal</span>
+          </div>
+
+          <div class="banner banner-normal">
+            Your blood pressure is in the normal range. Keep up your healthy daily habits.
+          </div>
+
+          <div class="hero-preview-row">
+            <div class="hero-mini-stat">
+              <span class="small-text muted">7-Day Average</span>
+              <strong>134 / 84</strong>
+            </div>
+            <div class="hero-mini-stat">
+              <span class="small-text muted">Adherence</span>
+              <strong>14 / 14</strong>
+            </div>
+          </div>
+
+          <div class="source-list">
+            <span class="source-chip">WHO Hypertension Fact Sheet</span>
+            <span class="source-chip">WHO HEARTS Module</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature-grid">
+        <div class="card feature-card">
+          <span class="badge badge-low">Daily Tracking</span>
+          <h2>Morning vs Evening Comparison</h2>
+          <p class="muted">Log readings in seconds, get instant ISH/WHO classification, and automatically compare your morning and evening numbers.</p>
+        </div>
+
+        <div class="card feature-card">
+          <span class="badge badge-normal">WHO RAG Guidance</span>
+          <h2>Evidence-Based Lifestyle Tips</h2>
+          <p class="muted">Ask questions or get tailored diet, salt, and exercise guidance drawn strictly from official World Health Organization sources.</p>
+        </div>
+
+        <div class="card feature-card">
+          <span class="badge badge-high-normal">7-Day Protocol</span>
+          <h2>Printable Weekly Reports</h2>
+          <p class="muted">After seven days, review your overall averages, trends, and category breakdown—ready to print or share with a clinician.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
+    </footer>
+  </div>
+</body>
+</html>

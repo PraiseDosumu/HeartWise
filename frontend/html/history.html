@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History – HeartWise</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script type="module" src="../js/history.js"></script>
+</head>
+<body>
+  <div id="app-screen" class="app-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="dashboard.html">
+          <span class="brand-icon">♥</span>
+          <span class="brand-name">HeartWise</span>
+        </a>
+
+        <nav class="desktop-nav">
+          <a id="nav-today" class="nav-btn" href="dashboard.html">Today</a>
+          <a id="nav-history" class="nav-btn active" href="history.html">History</a>
+          <a id="nav-report" class="nav-btn" href="report.html">7-Day Report</a>
+          <a id="nav-ask" class="nav-btn" href="ask.html">Ask HeartWise</a>
+        </nav>
+
+        <div class="user-controls">
+          <div class="user-pill">
+            <span id="user-initial" class="user-avatar">D</span>
+            <span id="user-name">David</span>
+          </div>
+          <button id="logout-btn" class="btn-outline">Log out</button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav">
+        <a id="mnav-today" class="nav-btn" href="dashboard.html">Today</a>
+        <a id="mnav-history" class="nav-btn active" href="history.html">History</a>
+        <a id="mnav-report" class="nav-btn" href="report.html">7-Day Report</a>
+        <a id="mnav-ask" class="nav-btn" href="ask.html">Ask HeartWise</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="view-history" class="view">
+        <div class="history-header">
+          <div>
+            <h1>Blood Pressure History</h1>
+            <p class="small-text muted">Last 30 days · Dashed line marks the 135 mmHg home threshold</p>
+          </div>
+
+          <div class="segmented segmented-3">
+            <button id="hist-filter-all" class="segmented-btn active">All</button>
+            <button id="hist-filter-morning" class="segmented-btn">Morning</button>
+            <button id="hist-filter-evening" class="segmented-btn">Evening</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <h2>Systolic &amp; Diastolic Trend</h2>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot dot-sys"></span>Systolic</span>
+              <span class="legend-item"><span class="legend-dot dot-dia"></span>Diastolic</span>
+              <span class="legend-item"><span class="legend-dash"></span>135 mmHg limit</span>
+            </div>
+          </div>
+          <div id="history-chart" class="chart-wrap"></div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Session</th>
+                  <th>BP (mmHg)</th>
+                  <th>Pulse</th>
+                  <th>Category</th>
+                  <th>Notes</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+          <p id="history-empty" class="empty-note muted hidden">No readings found for this filter.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.
+    </footer>
+  </div>
+</body>
+</html>
