@@ -52,10 +52,17 @@ class RegistrationResponse(BaseModel):
     message: str
 
 
+class UserSummary(BaseModel):
+    id: int
+    full_name: str
+    email: EmailStr
+
+
 class LoginResponse(BaseModel):
     message: str
     access_token: str
     token_type: str
+    user: UserSummary
 
 
 class ReadingSessionResponse(BaseModel):
@@ -122,3 +129,48 @@ class TodaySessionStatus(BaseModel):
 class DashboardResponse(BaseModel):
     latest_measurements: list[DashboardMeasurement]
     today_sessions: TodaySessionStatus
+
+
+class SourceOut(BaseModel):
+    source: str
+    page: int | None = None
+
+
+class AnalysisOut(BaseModel):
+    category: str
+    label: str
+    severity: int
+    message: str
+    is_urgent: bool
+
+
+class ReadingAdviceResponse(BaseModel):
+    analysis: AnalysisOut
+    advice: str
+    sources: list[SourceOut]
+
+
+class AdviceRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+class AdviceResponse(BaseModel):
+    answer: str
+    sources: list[SourceOut]
+
+
+class SessionSummaryOut(BaseModel):
+    systolic: int
+    diastolic: int
+    pulse: int | None = None
+    category: str
+
+
+class ComparisonResponse(BaseModel):
+    date: date
+    morning: SessionSummaryOut
+    evening: SessionSummaryOut
+    systolic_diff: int
+    diastolic_diff: int
+    pulse_diff: int | None = None
+    summary: str

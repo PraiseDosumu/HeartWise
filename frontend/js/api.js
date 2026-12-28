@@ -1,6 +1,10 @@
-// Centralized API helper for FastAPI /api/* endpoints
+// Centralized API helper for FastAPI endpoints
 
-export const API_BASE = location.protocol === "file:" ? "http://localhost:8000/api" : "/api";
+// Same-origin when served by FastAPI on port 8000; otherwise call local FastAPI directly
+export const API_BASE =
+  location.protocol !== "file:" && location.port === "8000"
+    ? ""
+    : "http://localhost:8000";
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("hw_token");
@@ -17,7 +21,7 @@ export async function apiRequest(path, options = {}) {
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new Error("Cannot reach the HeartWise server. Is FastAPI running?");
+    throw new Error("Cannot reach the HeartWise server at " + (API_BASE || location.origin) + ". Is FastAPI running?");
   }
 
   if (response.status === 401 && token) {

@@ -1,4 +1,4 @@
-// dashboard.html controller — Record a Reading, Instant Analysis & Morning vs Evening Comparison
+// dashboard.html controller — 2-Measurement Clinical Session Form, Instant Analysis & Morning vs Evening Comparison
 
 import { apiRequest } from "./api.js";
 import { isDemoMode, requireAuth } from "./auth.js";
@@ -21,10 +21,10 @@ import {
 
 let currentSession = "evening";
 
-function updateGreeting(firstName) {
+function updateGreeting(firstName, statusSuffix) {
   const hour = new Date().getHours();
   const timeWord = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
-  const sessionLabel = hour < 12 ? "Morning Check-in" : "Evening Check-in";
+  const sessionLabel = statusSuffix || (hour < 12 ? "Morning Check-in" : "Evening Check-in");
   document.getElementById("today-greeting").textContent = "Good " + timeWord + ", " + firstName;
   document.getElementById("today-subtitle").textContent = "Daily Blood Pressure · " + sessionLabel;
 }
@@ -57,6 +57,13 @@ function resetReadingForm() {
   setReadingMessage(null, "");
 }
 
+function validateMeasurement(label, sys, dia) {
+  if (!sys || sys < 60 || sys > 260) return label + ": Systolic must be between 60 and 260 mmHg.";
+  if (!dia || dia < 30 || dia > 160) return label + ": Diastolic must be between 30 and 160 mmHg.";
+  if (sys <= dia) return label + ": Systolic (upper number) must be higher than diastolic.";
+  return null;
+}
+
 // ---------- Instant Analysis & WHO Guidance ----------
 function renderAnalysis(result) {
   const { reading, analysis, advice, sources } = result;
@@ -64,7 +71,7 @@ function renderAnalysis(result) {
   const sessionLabel = reading.session === "morning" ? "Morning" : "Evening";
 
   document.getElementById("analysis-meta").textContent =
-    sessionLabel + " · " + formatDateTime(reading.measured_at);
+    sessionLabel + " average · " + formatDateTime(reading.measured_at);
   document.getElementById("analysis-bp").textContent = reading.systolic + " / " + reading.diastolic;
   document.getElementById("analysis-pulse").textContent = reading.pulse ? "· " + reading.pulse + " bpm" : "";
 
@@ -121,7 +128,7 @@ function renderComparison(comparison) {
   document.getElementById("cmp-diff-bp").textContent =
     signedNumber(comparison.systolic_diff) + " / " + signedNumber(comparison.diastolic_diff);
   document.getElementById("cmp-pulse-diff").textContent =
-    comparison.pulse_diff !== null
+    comparison.pulse_diff !== null && comparison.pulse_diff !== undefined
       ? "Pulse " + signedNumber(comparison.pulse_diff) + " bpm"
       : "mmHg";
 
@@ -151,12 +158,31 @@ async function loadTodayComparison() {
   }
 }
 
+async function loadDashboardStatus(firstName) {
+  if (isDemoMode()) return;
+  try {
+    const data = await apiRequest("/dashboard");
+    const ts = data.today_sessions;
+    if (ts.morning_completed && ts.evening_completed) {
+      updateGreeting(firstName, "Morning & Evening Completed ✓");
+    } else if (ts.morning_completed) {
+      updateGreeting(firstName, "Morning Done · Evening Pending");
+      setSession("evening");
+    } else if (ts.evening_completed) {
+      updateGreeting(firstName, "Evening Done");
+    }
+  } catch {
+    // Ignore if backend is starting up
+  }
+}
+
 // ---------- Page Init ----------
 const user = requireAuth();
 if (user) {
   const firstName = (user.full_name || "User").trim().split(" ")[0];
   updateGreeting(firstName);
   resetReadingForm();
+  loadDashboardStatus(firstName);
   loadTodayComparison();
 
   document.getElementById("sess-morning").addEventListener("click", () => setSession("morning"));
@@ -173,41 +199,36 @@ if (user) {
     e.preventDefault();
     setReadingMessage(null, "");
 
-    const systolic = Number(document.getElementById("reading-sys").value);
-    const diastolic = Number(document.getElementById("reading-dia").value);
+    const sys1 = Number(document.getElementById("reading-sys-1").value);
+    const dia1 = Number(document.getElementById("reading-dia-1").value);
+    const sys2 = Number(document.getElementById("reading-sys-2").value);
+    const dia2 = Number(document.getElementById("reading-dia-2").value);
     const pulseRaw = document.getElementById("reading-pulse").value.trim();
     const pulse = pulseRaw ? Number(pulseRaw) : null;
     const measuredAt = document.getElementById("reading-time").value || localDateTimeString(new Date());
     const notes = document.getElementById("reading-notes").value.trim() || null;
 
-    if (!systolic || systolic < 60 || systolic > 260) {
-      setReadingMessage("error", "Systolic must be between 60 and 260 mmHg.");
-      return;
-    }
-    if (!diastolic || diastolic < 30 || diastolic > 160) {
-      setReadingMessage("error", "Diastolic must be between 30 and 160 mmHg.");
-      return;
-    }
-    if (systolic <= diastolic) {
-      setReadingMessage("error", "Systolic (upper number) must be higher than diastolic.");
-      return;
-    }
+    const err1 = validateMeasurement("Measurement 1", sys1, dia1);
+    if (err1) { setReadingMessage("error", err1); return; }
+    const err2 = validateMeasurement("Measurement 2", sys2, dia2);
+    if (err2) { setReadingMessage("error", err2); return; }
     if (pulse !== null && (pulse < 30 || pulse > 220)) {
       setReadingMessage("error", "Pulse must be between 30 and 220 bpm.");
       return;
     }
 
-    const payload = {
-      systolic,
-      diastolic,
-      pulse,
-      session: currentSession,
-      measured_at: measuredAt,
-      notes,
-    };
+    const avgSys = Math.round((sys1 + sys2) / 2);
+    const avgDia = Math.round((dia1 + dia2) / 2);
 
     if (isDemoMode()) {
-      const demoResult = demoAnalyzeReading(payload);
+      const demoResult = demoAnalyzeReading({
+        systolic: avgSys,
+        diastolic: avgDia,
+        pulse,
+        session: currentSession,
+        measured_at: measuredAt,
+        notes: notes || "Readings: " + sys1 + "/" + dia1 + " & " + sys2 + "/" + dia2,
+      });
       const list = getDemoReadings();
       list.unshift(demoResult.reading);
       saveDemoReadings(list);
@@ -217,7 +238,7 @@ if (user) {
       renderAnalysis(demoResult);
       renderComparison(demoResult.comparison);
       resetReadingForm();
-      setReadingMessage("success", "Reading saved and analysed (offline demo).");
+      setReadingMessage("success", "Session saved and analysed (offline demo).");
       return;
     }
 
@@ -227,11 +248,46 @@ if (user) {
     submitBtn.textContent = "Saving…";
 
     try {
-      const result = await apiRequest("/readings", { method: "POST", body: payload });
-      renderAnalysis(result);
-      renderComparison(result.comparison);
+      // Step 1: Create today's reading session
+      const sessionRes = await apiRequest("/sessions", {
+        method: "POST",
+        body: { session: currentSession },
+      });
+
+      // Step 2: Submit the 2 clinical measurements for that session
+      const saved = await apiRequest("/measurements", {
+        method: "POST",
+        body: {
+          session_id: sessionRes.session_id,
+          measurements: [
+            { systolic: sys1, diastolic: dia1 },
+            { systolic: sys2, diastolic: dia2 },
+          ],
+        },
+      });
+
+      // Step 3: Get deterministic classification + WHO RAG guidance
+      const adviceRes = await apiRequest(
+        "/advice/reading?systolic=" + avgSys + "&diastolic=" + avgDia
+      );
+
+      renderAnalysis({
+        reading: {
+          systolic: avgSys,
+          diastolic: avgDia,
+          pulse,
+          session: currentSession,
+          measured_at: saved[0] ? saved[0].recorded_at : measuredAt,
+        },
+        analysis: adviceRes.analysis,
+        advice: adviceRes.advice,
+        sources: adviceRes.sources,
+      });
+
+      await loadTodayComparison();
+      await loadDashboardStatus(firstName);
       resetReadingForm();
-      setReadingMessage("success", "Reading saved and analysed.");
+      setReadingMessage("success", "Session saved and analysed.");
     } catch (err) {
       setReadingMessage("error", err.message);
     } finally {

@@ -5,6 +5,7 @@ import { isDemoMode, requireAuth } from "./auth.js";
 import {
   categoryLabel,
   demoBuildReport,
+  demoClassify,
   getDemoReports,
   saveDemoReports,
 } from "./demo.js";
@@ -138,11 +139,105 @@ async function loadReports() {
     renderReportList(getDemoReports());
     return;
   }
-  try {
-    renderReportList(await apiRequest("/reports"));
-  } catch (err) {
-    setReportError(err.message);
+  renderReportList([]);
+}
+
+async function fetchLiveWeeklyReport() {
+  const data = await apiRequest("/weekly-summary");
+  const m = data.morning_average;
+  const e = data.evening_average;
+  const trends = data.daily_trends || [];
+
+  const totalMeasurements = (m.measurement_count || 0) + (e.measurement_count || 0);
+  if (totalMeasurements === 0) {
+    throw new Error("No readings recorded in the last 7 days.");
   }
+
+  const mSessions = Math.round((m.measurement_count || 0) / 2);
+  const eSessions = Math.round((e.measurement_count || 0) / 2);
+  const totalSessions = mSessions + eSessions;
+
+  const sysValues = [];
+  const diaValues = [];
+  const categoryCounts = {};
+
+  trends.forEach((day) => {
+    if (day.morning_average_systolic !== null) {
+      sysValues.push(day.morning_average_systolic);
+      diaValues.push(day.morning_average_diastolic);
+      const c = demoClassify(day.morning_average_systolic, day.morning_average_diastolic);
+      categoryCounts[c] = (categoryCounts[c] || 0) + 1;
+    }
+    if (day.evening_average_systolic !== null) {
+      sysValues.push(day.evening_average_systolic);
+      diaValues.push(day.evening_average_diastolic);
+      const c = demoClassify(day.evening_average_systolic, day.evening_average_diastolic);
+      categoryCounts[c] = (categoryCounts[c] || 0) + 1;
+    }
+  });
+
+  const avgSys = Math.round(sysValues.reduce((a, v) => a + v, 0) / sysValues.length);
+  const avgDia = Math.round(diaValues.reduce((a, v) => a + v, 0) / diaValues.length);
+  const adviceRes = await apiRequest("/advice/reading?systolic=" + avgSys + "&diastolic=" + avgDia);
+
+  const periodStart = trends.length ? trends[0].date : "";
+  const periodEnd = trends.length ? trends[trends.length - 1].date : "";
+  const aboveHome = avgSys >= 135 || avgDia >= 85;
+
+  const headline =
+    "Over 7 days you completed " +
+    totalSessions +
+    " of 14 expected sessions (" +
+    totalMeasurements +
+    " measurements). Your average blood pressure was " +
+    avgSys +
+    "/" +
+    avgDia +
+    " mmHg (" +
+    adviceRes.analysis.label +
+    ").";
+
+  return {
+    period_start: periodStart,
+    period_end: periodEnd,
+    summary: headline + "\n\n" + adviceRes.advice,
+    stats: {
+      readings_count: totalSessions,
+      expected_readings: 14,
+      adherence_pct: Math.round((1000 * totalSessions) / 14) / 10,
+      overall: {
+        systolic: {
+          avg: avgSys,
+          min: Math.round(Math.min(...sysValues)),
+          max: Math.round(Math.max(...sysValues)),
+        },
+        diastolic: { avg: avgDia },
+      },
+      morning: {
+        count: mSessions,
+        systolic: m.average_systolic !== null ? { avg: m.average_systolic } : null,
+        diastolic: m.average_diastolic !== null ? { avg: m.average_diastolic } : null,
+      },
+      evening: {
+        count: eSessions,
+        systolic: e.average_systolic !== null ? { avg: e.average_systolic } : null,
+        diastolic: e.average_diastolic !== null ? { avg: e.average_diastolic } : null,
+      },
+      morning_vs_evening:
+        m.average_systolic !== null && e.average_systolic !== null
+          ? {
+              systolic_diff: Math.round((e.average_systolic - m.average_systolic) * 10) / 10,
+              diastolic_diff: Math.round((e.average_diastolic - m.average_diastolic) * 10) / 10,
+            }
+          : null,
+      average_category: adviceRes.analysis.category,
+      average_category_label: adviceRes.analysis.label,
+      category_counts: categoryCounts,
+      systolic_trend_per_day: null,
+      above_home_threshold: aboveHome,
+      sources: adviceRes.sources,
+    },
+  };
 }
 
 if (requireAuth()) {
@@ -171,9 +266,8 @@ if (requireAuth()) {
     btn.textContent = "Generating…";
 
     try {
-      const report = await apiRequest("/reports", { method: "POST", body: {} });
+      const report = await fetchLiveWeeklyReport();
       renderReport(report);
-      await loadReports();
     } catch (err) {
       setReportError(err.message);
     } finally {

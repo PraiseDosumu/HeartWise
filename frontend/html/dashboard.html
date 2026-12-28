@@ -54,8 +54,8 @@
           <!-- Record a Reading Form -->
           <div class="card">
             <div class="card-head">
-              <h2>Record a reading</h2>
-              <span class="muted small-text">Morning &amp; evening</span>
+              <h2>Record a session</h2>
+              <span class="muted small-text">2 readings · 1–2 min apart</span>
             </div>
 
             <form id="reading-form" class="form">
@@ -64,24 +64,43 @@
                 <button id="sess-evening" class="segmented-btn active" type="button">☾ Evening</button>
               </div>
 
-              <div class="bp-inputs">
-                <div class="field">
-                  <label class="field-label">Systolic</label>
-                  <input id="reading-sys" class="input input-num" type="number" placeholder="120">
-                  <span class="unit-label muted">mmHg</span>
-                </div>
+              <div class="reading-pair">
+                <p class="field-label">Measurement 1</p>
+                <div class="bp-inputs bp-inputs-2">
+                  <div class="field">
+                    <label class="field-label">Systolic</label>
+                    <input id="reading-sys-1" class="input input-num" type="number" placeholder="124">
+                    <span class="unit-label muted">mmHg</span>
+                  </div>
 
-                <div class="field">
-                  <label class="field-label">Diastolic</label>
-                  <input id="reading-dia" class="input input-num" type="number" placeholder="80">
-                  <span class="unit-label muted">mmHg</span>
+                  <div class="field">
+                    <label class="field-label">Diastolic</label>
+                    <input id="reading-dia-1" class="input input-num" type="number" placeholder="80">
+                    <span class="unit-label muted">mmHg</span>
+                  </div>
                 </div>
+              </div>
 
-                <div class="field">
-                  <label class="field-label">Pulse</label>
-                  <input id="reading-pulse" class="input input-num" type="number" placeholder="72">
-                  <span class="unit-label muted">bpm</span>
+              <div class="reading-pair">
+                <p class="field-label">Measurement 2</p>
+                <div class="bp-inputs bp-inputs-2">
+                  <div class="field">
+                    <label class="field-label">Systolic</label>
+                    <input id="reading-sys-2" class="input input-num" type="number" placeholder="122">
+                    <span class="unit-label muted">mmHg</span>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label">Diastolic</label>
+                    <input id="reading-dia-2" class="input input-num" type="number" placeholder="78">
+                    <span class="unit-label muted">mmHg</span>
+                  </div>
                 </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">Pulse (optional)</label>
+                <input id="reading-pulse" class="input" type="number" placeholder="e.g. 72 bpm">
               </div>
 
               <div class="field">
@@ -97,7 +116,7 @@
               <p id="reading-error" class="form-error hidden"></p>
               <p id="reading-success" class="form-success hidden"></p>
 
-              <button id="reading-submit" class="btn-primary btn-full">Save &amp; Analyse Reading</button>
+              <button id="reading-submit" class="btn-primary btn-full">Save &amp; Analyse Session</button>
             </form>
           </div>
 

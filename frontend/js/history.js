@@ -4,6 +4,7 @@ import { apiRequest } from "./api.js";
 import { isDemoMode, requireAuth } from "./auth.js";
 import {
   categoryLabel,
+  demoClassify,
   getDemoReadings,
   saveDemoReadings,
   seedDemoReadings,
@@ -144,7 +145,25 @@ async function loadHistory() {
   }
 
   try {
-    allReadings = await apiRequest("/readings");
+    const data = await apiRequest("/readings/history");
+    allReadings = (data.sessions || [])
+      .filter((s) => s.measurements && s.measurements.length > 0)
+      .map((s) => {
+        const ms = s.measurements;
+        const avgSys = Math.round(ms.reduce((a, m) => a + m.systolic, 0) / ms.length);
+        const avgDia = Math.round(ms.reduce((a, m) => a + m.diastolic, 0) / ms.length);
+        const detail = ms.map((m) => m.systolic + "/" + m.diastolic).join(" & ");
+        return {
+          id: ms[0].session_id,
+          systolic: avgSys,
+          diastolic: avgDia,
+          pulse: null,
+          session: s.session,
+          measured_at: ms[0].recorded_at || s.session_date,
+          category: demoClassify(avgSys, avgDia),
+          notes: "Readings: " + detail,
+        };
+      });
     renderHistory();
   } catch (err) {
     document.getElementById("history-body").innerHTML = "";
@@ -166,7 +185,7 @@ async function deleteReading(readingId) {
   }
 
   try {
-    await apiRequest("/readings/" + readingId, { method: "DELETE" });
+    await apiRequest("/sessions/" + readingId, { method: "DELETE" });
     await loadHistory();
   } catch (err) {
     alert(err.message);

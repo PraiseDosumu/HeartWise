@@ -123,14 +123,24 @@ function initAuthPage() {
     submitBtn.textContent = "Please wait…";
 
     try {
-      const path = authMode === "register" ? "/auth/register" : "/auth/login";
-      const body =
-        authMode === "register"
-          ? { full_name: fullName, email, password }
-          : { email, password };
+      if (authMode === "register") {
+        await apiRequest("/register", {
+          method: "POST",
+          body: { full_name: fullName, email, password },
+        });
+      }
 
-      const result = await apiRequest(path, { method: "POST", body });
-      saveSession(result.access_token, result.user);
+      const loginResult = await apiRequest("/login", {
+        method: "POST",
+        body: { email, password },
+      });
+
+      const user = loginResult.user || {
+        id: 0,
+        full_name: fullName || email.split("@")[0],
+        email,
+      };
+      saveSession(loginResult.access_token, user);
       window.location.href = "dashboard.html";
     } catch (err) {
       setAuthError(err.message);
