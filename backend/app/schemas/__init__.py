@@ -1,19 +1,29 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr, field_validator
 from typing import Literal
 from datetime import date, datetime
 
 
+# =====================================
 # INPUT SCHEMAS
+# =====================================
 
 class RegistrationInput(BaseModel):
-    full_name: str
-    email: str
-    password: str
+    full_name: str = Field(min_length=1)
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+    @field_validator("full_name")
+    @classmethod
+    def validate_full_name(cls, value):
+        if not value.strip():
+            raise ValueError("Full name cannot be empty or contain only spaces")
+
+        return value.strip()
 
 
 class LoginInput(BaseModel):
-    email: str
+    email: EmailStr
     password: str
 
 
@@ -22,16 +32,21 @@ class ReadingSessionInput(BaseModel):
 
 
 class BPMeasurementInput(BaseModel):
-    systolic: int
-    diastolic: int
+    systolic: int = Field(gt=0)
+    diastolic: int = Field(gt=0)
 
 
 class SubmitMeasurementsInput(BaseModel):
     session_id: int
-    measurements: list[BPMeasurementInput] = Field(min_length=2, max_length=2)
+    measurements: list[BPMeasurementInput] = Field(
+        min_length=2,
+        max_length=2
+    )
 
 
+# =====================================
 # OUTPUT SCHEMAS
+# =====================================
 
 class RegistrationResponse(BaseModel):
     message: str
@@ -51,6 +66,9 @@ class ReadingSessionResponse(BaseModel):
 
 
 class BPMeasurementResponse(BaseModel):
+    session_id: int
+    session: Literal["morning", "evening"]
+    session_date: date
     measurement_number: int
     systolic: int
     diastolic: int
