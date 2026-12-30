@@ -520,6 +520,69 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Daily Mood Check-in ---------- */
+.mood-notice {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.mood-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mood-btn {
+  background-color: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 9px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mood-btn:hover {
+  border-color: var(--brand);
+}
+
+.mood-btn.active {
+  background-color: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.q-chip.active {
+  background-color: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.mood-history {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mood-entry-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ---------- Part 6: History View (Chart & Table) ---------- */
 .history-header {
   display: flex;
@@ -1132,6 +1195,10 @@ h2 {
 
   .kpi-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .mood-options {
+    grid-template-columns: repeat(5, 1fr);
   }
 
   .ask-row {

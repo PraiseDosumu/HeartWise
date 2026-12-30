@@ -1,6 +1,10 @@
 // Centralized API helper for FastAPI /api/* endpoints
 
-export const API_BASE = location.protocol === "file:" ? "http://localhost:8000/api" : "/api";
+// Same-origin /api when served by FastAPI on port 8000; otherwise call local FastAPI directly
+export const API_BASE =
+  location.protocol === "file:" || (location.port && location.port !== "8000")
+    ? "http://localhost:8000/api"
+    : "/api";
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("hw_token");

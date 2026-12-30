@@ -175,6 +175,59 @@
             <p id="cmp-summary" class="muted"></p>
           </div>
         </div>
+
+        <!-- Daily Mood Check-in (Optional) -->
+        <div id="mood-card" class="card">
+          <div class="card-head">
+            <h2>Daily Mood Check-in</h2>
+            <span class="badge badge-low">Optional</span>
+          </div>
+
+          <p class="mood-notice muted">
+            Optional &amp; voluntary — logging how you feel helps you spot patterns alongside your readings. It is not a medical or mental-health diagnosis and is not used by the WHO guidance engine.
+          </p>
+
+          <form id="mood-form" class="form">
+            <div class="field">
+              <label class="field-label">How are you feeling today?</label>
+              <div class="mood-options">
+                <button id="mood-opt-very_low" class="mood-btn" type="button">Very low</button>
+                <button id="mood-opt-low" class="mood-btn" type="button">Low</button>
+                <button id="mood-opt-neutral" class="mood-btn" type="button">Neutral</button>
+                <button id="mood-opt-good" class="mood-btn" type="button">Good</button>
+                <button id="mood-opt-very_good" class="mood-btn" type="button">Very good</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Tags (optional, up to 5)</label>
+              <div class="chip-row">
+                <button id="mood-tag-calm" class="q-chip" type="button">Calm</button>
+                <button id="mood-tag-stressed" class="q-chip" type="button">Stressed</button>
+                <button id="mood-tag-anxious" class="q-chip" type="button">Anxious</button>
+                <button id="mood-tag-sad" class="q-chip" type="button">Sad</button>
+                <button id="mood-tag-irritable" class="q-chip" type="button">Irritable</button>
+                <button id="mood-tag-tired" class="q-chip" type="button">Tired</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Short note (optional)</label>
+              <input id="mood-note" class="input" type="text" placeholder="e.g. Slept well, busy day at work">
+            </div>
+
+            <p id="mood-error" class="form-error hidden"></p>
+            <p id="mood-success" class="form-success hidden"></p>
+
+            <button id="mood-submit" class="btn-primary">Save Today's Mood</button>
+          </form>
+
+          <div class="mood-history">
+            <p class="field-label">Recent check-ins</p>
+            <ul id="mood-list" class="report-list"></ul>
+            <p id="mood-empty" class="small-text muted">No mood check-ins saved yet.</p>
+          </div>
+        </div>
       </section>
     </main>
 

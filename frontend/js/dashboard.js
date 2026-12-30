@@ -2,6 +2,7 @@
 
 import { apiRequest } from "./api.js";
 import { isDemoMode, requireAuth } from "./auth.js";
+import { initMoodCheckin } from "./mood.js";
 import {
   categoryLabel,
   demoAnalyzeReading,
@@ -158,6 +159,7 @@ if (user) {
   updateGreeting(firstName);
   resetReadingForm();
   loadTodayComparison();
+  initMoodCheckin();
 
   document.getElementById("sess-morning").addEventListener("click", () => setSession("morning"));
   document.getElementById("sess-evening").addEventListener("click", () => setSession("evening"));
