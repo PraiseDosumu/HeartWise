@@ -1,6 +1,6 @@
 from collections import Counter, defaultdict
 from datetime import date, timedelta
-from statistics import mean
+from statistics import mean, pstdev
 from typing import Any
 
 from app.services.classifier import classify_reading
@@ -10,23 +10,32 @@ def _average(values: list[int]) -> float | None:
     return round(mean(values), 1) if values else None
 
 
+def _metric_stats(values: list[int]) -> dict[str, float | int] | None:
+    if not values:
+        return None
+    return {
+        "avg": _average(values),
+        "min": min(values),
+        "max": max(values),
+        "std_dev": round(pstdev(values), 1),
+    }
+
+
 def _measure_stats(readings: list[dict[str, Any]]) -> dict[str, Any] | None:
     if not readings:
         return None
     systolic = [reading["systolic"] for reading in readings]
     diastolic = [reading["diastolic"] for reading in readings]
+    pulse = [
+        reading["pulse"]
+        for reading in readings
+        if reading.get("pulse") is not None
+    ]
     return {
         "count": len(readings),
-        "systolic": {
-            "avg": _average(systolic),
-            "min": min(systolic),
-            "max": max(systolic),
-        },
-        "diastolic": {
-            "avg": _average(diastolic),
-            "min": min(diastolic),
-            "max": max(diastolic),
-        },
+        "systolic": _metric_stats(systolic),
+        "diastolic": _metric_stats(diastolic),
+        "pulse": _metric_stats(pulse),
     }
 
 

@@ -56,3 +56,29 @@ def test_weekly_report_matches_frontend_shape_and_adherence() -> None:
     assert report["stats"]["adherence_pct"] == 14.3
     assert report["stats"]["morning_vs_evening"]["systolic_diff"] == -4
     assert report["stats"]["above_home_threshold"] is False
+    assert report["stats"]["overall"]["pulse"] == {
+        "avg": 71.0,
+        "min": 70,
+        "max": 72,
+        "std_dev": 1.0,
+    }
+    assert report["stats"]["overall"]["systolic"]["std_dev"] == 2.0
+    assert report["stats"]["overall"]["diastolic"]["std_dev"] == 1.0
+
+
+def test_weekly_report_handles_missing_pulse_and_single_reading() -> None:
+    report = build_weekly_report(
+        [
+            {
+                "session": "morning",
+                "session_date": date(2026, 12, 27),
+                "systolic": 130,
+                "diastolic": 84,
+                "pulse": None,
+            }
+        ],
+        date(2026, 12, 28),
+    )
+
+    assert report["stats"]["overall"]["pulse"] is None
+    assert report["stats"]["overall"]["systolic"]["std_dev"] == 0.0
