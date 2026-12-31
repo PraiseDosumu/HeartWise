@@ -70,8 +70,8 @@ sequenceDiagram
 
 Follows the standard home-monitoring protocol: 7 days, morning and evening (14 expected readings).
 
-- Overall average SYS/DIA/pulse, plus separate morning and evening averages
-- Min, max, and standard deviation (variability)
+- Overall and morning/evening averages, ranges, and population standard deviation for
+  systolic, diastolic, and available pulse readings (a missing pulse series is `null`)
 - Category distribution (count of readings per category)
 - Systolic trend (linear slope in mmHg/day over the 7 days)
 - Adherence (readings taken ÷ 14 expected)
@@ -146,7 +146,8 @@ erDiagram
     }
 ```
 
-ORM: SQLAlchemy 2.x + PyMySQL driver. Tables are created at startup via `Base.metadata.create_all()`.
+ORM: SQLAlchemy 2.x + PyMySQL driver. At startup, `Base.metadata.create_all()` creates
+missing tables in the configured MySQL database; it does not alter existing tables.
 
 ---
 
@@ -156,7 +157,7 @@ FastAPI serves the REST API under `/api/*` and the static frontend from `/` so e
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/health` | Health check |
+| GET | `/api/health` | API and database readiness (`SELECT 1`; 503 if the database is unavailable) |
 | POST | `/api/auth/register` | Create account + return JWT |
 | POST | `/api/auth/login` | Log in + return JWT |
 | GET | `/api/auth/me` | Current authenticated user |
@@ -246,7 +247,7 @@ following routes so request paths and response shapes are shared across the team
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/health` | Health check |
+| GET | `/api/health` | API and database readiness (`SELECT 1`; 503 if the database is unavailable) |
 | POST | `/api/auth/register` | Register and return `{access_token, token_type, user}` |
 | POST | `/api/auth/login` | Authenticate and return `{access_token, token_type, user}` |
 | GET | `/api/auth/me` | Return the authenticated user's profile |
@@ -290,7 +291,8 @@ check-in before collecting this sensitive information.
 - `app/rag/` remains the RAG teammate's responsibility. The API makes the handoff explicit;
   until the integration is connected, advice requests return HTTP 503 and reading results
   state that WHO lifestyle guidance is not yet available.
-- The database defaults to local SQLite for development. Configure `DATABASE_URL` for the
-  MySQL setup described above, and set a strong, private `SECRET_KEY` before using real
-  accounts. `Base.metadata.create_all()` creates missing tables but does not migrate an
-  existing schema; apply a migration or use a clean development database after model changes.
+- HeartWise uses MySQL configured through `DATABASE_URL`; backend startup fails if it is
+  missing rather than silently selecting SQLite. Set a strong, private `SECRET_KEY` before
+  using real accounts. Startup creates missing tables with `Base.metadata.create_all()`
+  but does not alter existing schemas. This update changes report calculations only and
+  needs no schema change. Tests use an isolated in-memory SQLite database.

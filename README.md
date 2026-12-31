@@ -20,8 +20,11 @@ Set `SECRET_KEY` in `backend\.env` to a private random value. Generate one with:
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-The development database defaults to `backend\heartwise.db` (SQLite). To use MySQL,
-configure `DATABASE_URL` in `backend\.env` and create the database before starting the API.
+HeartWise uses MySQL. Copy `backend\.env.example` to `backend\.env`, set `DATABASE_URL`
+to your MySQL connection, and create the `heartwise` database before starting the API.
+The application requires `DATABASE_URL`; it will not silently fall back to SQLite.
+At startup, SQLAlchemy creates missing tables in that MySQL database. It does not alter
+existing tables; this update changes report calculations only and requires no schema migration.
 
 Run the API and frontend from the repository root:
 
@@ -31,7 +34,8 @@ python -m uvicorn app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/`. The API is available under `/api/`; interactive API
-documentation is at `/docs`.
+documentation is at `/docs`. `GET /api/health` reports API/database readiness and returns
+HTTP 503 when the database probe fails.
 
 ## Verify
 

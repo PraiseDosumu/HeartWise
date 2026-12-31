@@ -1,10 +1,13 @@
 import os
 from collections.abc import Iterator
+from unittest.mock import patch
 
 os.environ["SECRET_KEY"] = "test-secret-key-with-at-least-32-bytes-long"
+os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -92,3 +95,34 @@ def test_frontend_contract_and_mood_user_ownership() -> None:
         "/api/moods", headers={"Authorization": f"Bearer {owner_token}"}
     )
     assert len(owner_moods.json()) == 1
+
+
+def test_health_check_reports_api_and_database_status() -> None:
+    response = TestClient(app).get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "ok"}
+
+
+def test_health_check_reports_database_unavailable() -> None:
+    def failing_get_db() -> Iterator[Session]:
+        db = TestSessionLocal()
+        with patch.object(
+            db, "execute", side_effect=SQLAlchemyError("database unavailable")
+        ):
+            try:
+                yield db
+            finally:
+                db.close()
+
+    app.dependency_overrides[get_db] = failing_get_db
+    try:
+        response = TestClient(app).get("/api/health")
+    finally:
+        app.dependency_overrides[get_db] = override_get_db
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "status": "degraded",
+        "database": "unavailable",
+    }
