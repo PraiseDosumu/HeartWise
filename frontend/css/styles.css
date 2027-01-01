@@ -283,6 +283,35 @@ h2 {
   gap: 12px;
 }
 
+.today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-mood-trigger {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid rgba(225, 29, 72, 0.25);
+  border-radius: var(--radius-control);
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mood-trigger:hover {
+  background-color: rgba(225, 29, 72, 0.2);
+}
+
+.btn-mood-trigger.done {
+  background-color: rgba(59, 130, 246, 0.14);
+  color: #2563eb;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
 .eyebrow {
   font-size: 12px;
   font-weight: 600;
@@ -520,7 +549,60 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Daily Mood Check-in ---------- */
+/* ---------- Daily Mood Check-in Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(15, 23, 42, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+}
+
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
 .mood-notice {
   font-size: 12px;
   line-height: 1.5;

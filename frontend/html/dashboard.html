@@ -47,7 +47,10 @@
             <p id="today-subtitle" class="eyebrow muted">Daily Blood Pressure Check-in</p>
             <h1 id="today-greeting">Good evening, David</h1>
           </div>
-          <a id="goto-report-btn" class="btn-soft" href="report.html">7-Day Report →</a>
+          <div class="today-actions">
+            <button id="open-mood-btn" class="btn-mood-trigger" type="button">+ Mood Check-in</button>
+            <a id="goto-report-btn" class="btn-soft" href="report.html">7-Day Report →</a>
+          </div>
         </div>
 
         <div class="dashboard-grid">
@@ -58,7 +61,7 @@
               <span class="muted small-text">Morning &amp; evening</span>
             </div>
 
-            <form id="reading-form" class="form">
+            <form id="reading-form" class="form" novalidate>
               <div class="segmented">
                 <button id="sess-morning" class="segmented-btn" type="button">☀ Morning</button>
                 <button id="sess-evening" class="segmented-btn active" type="button">☾ Evening</button>
@@ -175,61 +178,69 @@
             <p id="cmp-summary" class="muted"></p>
           </div>
         </div>
+      </section>
+    </main>
 
-        <!-- Daily Mood Check-in (Optional) -->
-        <div id="mood-card" class="card">
-          <div class="card-head">
+    <!-- Daily Mood Check-in Pop-up Modal (Optional) -->
+    <div id="mood-modal" class="modal-backdrop hidden">
+      <div id="mood-card" class="card modal-card">
+        <div class="card-head">
+          <div class="modal-title-group">
             <h2>Daily Mood Check-in</h2>
             <span class="badge badge-low">Optional</span>
           </div>
-
-          <p class="mood-notice muted">
-            Optional &amp; voluntary — logging how you feel helps you spot patterns alongside your readings. It is not a medical or mental-health diagnosis and is not used by the WHO guidance engine.
-          </p>
-
-          <form id="mood-form" class="form">
-            <div class="field">
-              <label class="field-label">How are you feeling today?</label>
-              <div class="mood-options">
-                <button id="mood-opt-very_low" class="mood-btn" type="button">Very low</button>
-                <button id="mood-opt-low" class="mood-btn" type="button">Low</button>
-                <button id="mood-opt-neutral" class="mood-btn" type="button">Neutral</button>
-                <button id="mood-opt-good" class="mood-btn" type="button">Good</button>
-                <button id="mood-opt-very_good" class="mood-btn" type="button">Very good</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label class="field-label">Tags (optional, up to 5)</label>
-              <div class="chip-row">
-                <button id="mood-tag-calm" class="q-chip" type="button">Calm</button>
-                <button id="mood-tag-stressed" class="q-chip" type="button">Stressed</button>
-                <button id="mood-tag-anxious" class="q-chip" type="button">Anxious</button>
-                <button id="mood-tag-sad" class="q-chip" type="button">Sad</button>
-                <button id="mood-tag-irritable" class="q-chip" type="button">Irritable</button>
-                <button id="mood-tag-tired" class="q-chip" type="button">Tired</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label class="field-label">Short note (optional)</label>
-              <input id="mood-note" class="input" type="text" placeholder="e.g. Slept well, busy day at work">
-            </div>
-
-            <p id="mood-error" class="form-error hidden"></p>
-            <p id="mood-success" class="form-success hidden"></p>
-
-            <button id="mood-submit" class="btn-primary">Save Today's Mood</button>
-          </form>
-
-          <div class="mood-history">
-            <p class="field-label">Recent check-ins</p>
-            <ul id="mood-list" class="report-list"></ul>
-            <p id="mood-empty" class="small-text muted">No mood check-ins saved yet.</p>
-          </div>
+          <button id="close-mood-btn" class="modal-close" type="button">×</button>
         </div>
-      </section>
-    </main>
+
+        <p class="mood-notice muted">
+          Optional &amp; voluntary — logging how you feel helps you spot patterns alongside your readings. It is not a medical or mental-health diagnosis and is not used by the WHO guidance engine.
+        </p>
+
+        <form id="mood-form" class="form" novalidate>
+          <div class="field">
+            <label class="field-label">How are you feeling today?</label>
+            <div class="mood-options">
+              <button id="mood-opt-very_low" class="mood-btn" type="button">Very low</button>
+              <button id="mood-opt-low" class="mood-btn" type="button">Low</button>
+              <button id="mood-opt-neutral" class="mood-btn" type="button">Neutral</button>
+              <button id="mood-opt-good" class="mood-btn" type="button">Good</button>
+              <button id="mood-opt-very_good" class="mood-btn" type="button">Very good</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Tags (optional, up to 5)</label>
+            <div class="chip-row">
+              <button id="mood-tag-calm" class="q-chip" type="button">Calm</button>
+              <button id="mood-tag-stressed" class="q-chip" type="button">Stressed</button>
+              <button id="mood-tag-anxious" class="q-chip" type="button">Anxious</button>
+              <button id="mood-tag-sad" class="q-chip" type="button">Sad</button>
+              <button id="mood-tag-irritable" class="q-chip" type="button">Irritable</button>
+              <button id="mood-tag-tired" class="q-chip" type="button">Tired</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Short note (optional)</label>
+            <input id="mood-note" class="input" type="text" placeholder="e.g. Slept well, busy day at work">
+          </div>
+
+          <p id="mood-error" class="form-error hidden"></p>
+          <p id="mood-success" class="form-success hidden"></p>
+
+          <div class="modal-actions">
+            <button id="skip-mood-btn" class="btn-outline btn-lg" type="button">Skip for now</button>
+            <button id="mood-submit" class="btn-primary">Save Today's Mood</button>
+          </div>
+        </form>
+
+        <div class="mood-history">
+          <p class="field-label">Recent check-ins</p>
+          <ul id="mood-list" class="report-list"></ul>
+          <p id="mood-empty" class="small-text muted">No mood check-ins saved yet.</p>
+        </div>
+      </div>
+    </div>
 
     <footer class="footer">
       HeartWise provides general health information based on WHO guidelines and does not replace professional medical advice. In an emergency, seek immediate medical care.

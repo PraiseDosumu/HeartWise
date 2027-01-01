@@ -112,7 +112,36 @@ function renderMoodList(entries) {
   });
 }
 
-async function loadMoods() {
+function updateTriggerButton(todayEntry) {
+  const triggerBtn = document.getElementById("open-mood-btn");
+  if (!triggerBtn) return;
+  if (todayEntry) {
+    const info = moodInfo(todayEntry.mood);
+    triggerBtn.textContent = "Mood: " + info.label + " ✓";
+    triggerBtn.classList.add("done");
+  } else {
+    triggerBtn.textContent = "+ Mood Check-in";
+    triggerBtn.classList.remove("done");
+  }
+}
+
+function openMoodModal() {
+  const modal = document.getElementById("mood-modal");
+  if (!modal) return;
+  setMoodMessage(null, "");
+  modal.classList.remove("hidden");
+}
+
+function closeMoodModal(markDismissed = false) {
+  const modal = document.getElementById("mood-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  if (markDismissed) {
+    sessionStorage.setItem("hw_mood_dismissed_" + todayDateString(), "1");
+  }
+}
+
+async function loadMoods(autoPromptIfMissing = false) {
   let entries = [];
   if (isDemoMode()) {
     entries = getDemoMoods();
@@ -129,11 +158,18 @@ async function loadMoods() {
   // Pre-fill today's entry if already logged
   const today = todayDateString();
   const todayEntry = entries.find((e) => e.entry_date === today);
+  updateTriggerButton(todayEntry);
+
   if (todayEntry) {
     selectedMood = todayEntry.mood;
     selectedTags = new Set(todayEntry.tags || []);
     document.getElementById("mood-note").value = todayEntry.note || "";
     syncMoodSelectionUI();
+  } else if (
+    autoPromptIfMissing &&
+    !sessionStorage.getItem("hw_mood_dismissed_" + today)
+  ) {
+    setTimeout(openMoodModal, 450);
   }
 }
 
@@ -144,6 +180,7 @@ async function deleteMood(entryId) {
     const remaining = getDemoMoods().filter((e) => e.id !== entryId);
     saveDemoMoods(remaining);
     renderMoodList(remaining);
+    updateTriggerButton(remaining.find((e) => e.entry_date === todayDateString()));
     return;
   }
 
@@ -157,6 +194,25 @@ async function deleteMood(entryId) {
 
 export function initMoodCheckin() {
   if (!document.getElementById("mood-form")) return;
+
+  const openBtn = document.getElementById("open-mood-btn");
+  const closeBtn = document.getElementById("close-mood-btn");
+  const skipBtn = document.getElementById("skip-mood-btn");
+  const modal = document.getElementById("mood-modal");
+
+  if (openBtn) openBtn.addEventListener("click", openMoodModal);
+  if (closeBtn) closeBtn.addEventListener("click", () => closeMoodModal(true));
+  if (skipBtn) skipBtn.addEventListener("click", () => closeMoodModal(true));
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeMoodModal(true);
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+      closeMoodModal(true);
+    }
+  });
 
   MOOD_LEVELS.forEach(({ key }) => {
     const btn = document.getElementById("mood-opt-" + key);
@@ -222,6 +278,7 @@ export function initMoodCheckin() {
       });
       saveDemoMoods(list);
       renderMoodList(list);
+      updateTriggerButton(list[0]);
       setMoodMessage("success", "Today's mood saved (offline demo).");
       return;
     }
@@ -243,5 +300,5 @@ export function initMoodCheckin() {
     }
   });
 
-  loadMoods();
+  loadMoods(true);
 }
