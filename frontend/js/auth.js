@@ -92,20 +92,24 @@ function initAuthPage() {
   document.getElementById("auth-tab-register").addEventListener("click", () => setAuthMode("register"));
   document.getElementById("demo-login-btn").addEventListener("click", startDemoSession);
 
-  document.getElementById("auth-form").addEventListener("submit", async (e) => {
+  const authForm = document.getElementById("auth-form");
+  authForm.noValidate = true; // Handle all validation dynamically in JS
+
+  authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     setAuthError("");
 
     const fullName = document.getElementById("auth-name").value.trim();
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (authMode === "register" && !fullName) {
       setAuthError("Please enter your full name.");
       return;
     }
-    if (!email || !email.includes("@")) {
-      setAuthError("Please enter a valid email address.");
+    if (!email || !emailPattern.test(email)) {
+      setAuthError("Please enter a valid email address (e.g. name@example.com).");
       return;
     }
     if (authMode === "register" && password.length < 8) {

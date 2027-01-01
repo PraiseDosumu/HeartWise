@@ -188,7 +188,10 @@ export function initMoodCheckin() {
     }
   });
 
-  document.getElementById("mood-form").addEventListener("submit", async (e) => {
+  const moodForm = document.getElementById("mood-form");
+  moodForm.noValidate = true; // Handle all validation dynamically in JS
+
+  moodForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     setMoodMessage(null, "");
 
@@ -199,6 +202,10 @@ export function initMoodCheckin() {
 
     const today = todayDateString();
     const note = document.getElementById("mood-note").value.trim() || null;
+    if (note && note.length > 500) {
+      setMoodMessage("error", "Mood note must be 500 characters or fewer.");
+      return;
+    }
     const payload = {
       mood: selectedMood,
       entry_date: today,

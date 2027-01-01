@@ -23,6 +23,11 @@ async function submitQuestion(question) {
     errEl.classList.remove("hidden");
     return;
   }
+  if (trimmed.length > 1000) {
+    errEl.textContent = "Question must be 1000 characters or fewer.";
+    errEl.classList.remove("hidden");
+    return;
+  }
 
   if (isDemoMode()) {
     renderAskAnswer(trimmed, demoAnswerQuestion(trimmed));
@@ -58,7 +63,10 @@ if (requireAuth()) {
     }
   });
 
-  document.getElementById("ask-form").addEventListener("submit", (e) => {
+  const askForm = document.getElementById("ask-form");
+  askForm.noValidate = true; // Handle all validation dynamically in JS
+
+  askForm.addEventListener("submit", (e) => {
     e.preventDefault();
     submitQuestion(document.getElementById("ask-input").value);
   });

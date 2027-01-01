@@ -171,31 +171,40 @@ if (user) {
     }
   });
 
-  document.getElementById("reading-form").addEventListener("submit", async (e) => {
+  const readingForm = document.getElementById("reading-form");
+  readingForm.noValidate = true; // Handle all validation dynamically in JS
+
+  readingForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     setReadingMessage(null, "");
 
-    const systolic = Number(document.getElementById("reading-sys").value);
-    const diastolic = Number(document.getElementById("reading-dia").value);
+    const sysRaw = document.getElementById("reading-sys").value.trim();
+    const diaRaw = document.getElementById("reading-dia").value.trim();
+    const systolic = Number(sysRaw);
+    const diastolic = Number(diaRaw);
     const pulseRaw = document.getElementById("reading-pulse").value.trim();
     const pulse = pulseRaw ? Number(pulseRaw) : null;
     const measuredAt = document.getElementById("reading-time").value || localDateTimeString(new Date());
     const notes = document.getElementById("reading-notes").value.trim() || null;
 
-    if (!systolic || systolic < 60 || systolic > 260) {
-      setReadingMessage("error", "Systolic must be between 60 and 260 mmHg.");
+    if (!sysRaw || isNaN(systolic) || systolic < 60 || systolic > 260) {
+      setReadingMessage("error", "Systolic must be a number between 60 and 260 mmHg.");
       return;
     }
-    if (!diastolic || diastolic < 30 || diastolic > 160) {
-      setReadingMessage("error", "Diastolic must be between 30 and 160 mmHg.");
+    if (!diaRaw || isNaN(diastolic) || diastolic < 30 || diastolic > 160) {
+      setReadingMessage("error", "Diastolic must be a number between 30 and 160 mmHg.");
       return;
     }
     if (systolic <= diastolic) {
       setReadingMessage("error", "Systolic (upper number) must be higher than diastolic.");
       return;
     }
-    if (pulse !== null && (pulse < 30 || pulse > 220)) {
-      setReadingMessage("error", "Pulse must be between 30 and 220 bpm.");
+    if (pulse !== null && (isNaN(pulse) || pulse < 30 || pulse > 220)) {
+      setReadingMessage("error", "Pulse must be a number between 30 and 220 bpm.");
+      return;
+    }
+    if (notes && notes.length > 500) {
+      setReadingMessage("error", "Notes must be 500 characters or fewer.");
       return;
     }
 
