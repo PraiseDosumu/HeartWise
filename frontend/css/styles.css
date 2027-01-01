@@ -262,6 +262,11 @@ h2 {
   background-color: var(--card);
 }
 
+.textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
 .form-error {
   color: var(--brand);
   font-size: 12px;

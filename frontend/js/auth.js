@@ -75,6 +75,8 @@ function setAuthMode(mode) {
   document.getElementById("auth-tab-login").classList.toggle("active", !isRegister);
   document.getElementById("auth-tab-register").classList.toggle("active", isRegister);
   document.getElementById("auth-name-field").classList.toggle("hidden", !isRegister);
+  document.getElementById("auth-age-field").classList.toggle("hidden", !isRegister);
+  document.getElementById("auth-health-field").classList.toggle("hidden", !isRegister);
   document.getElementById("auth-submit").textContent = isRegister ? "Create account" : "Log in";
   setAuthError("");
 }
@@ -100,12 +102,23 @@ function initAuthPage() {
     setAuthError("");
 
     const fullName = document.getElementById("auth-name").value.trim();
+    const ageRaw = document.getElementById("auth-age").value.trim();
+    const age = ageRaw ? Number(ageRaw) : null;
+    const healthInfo = document.getElementById("auth-health-info").value.trim() || null;
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (authMode === "register" && !fullName) {
       setAuthError("Please enter your full name.");
+      return;
+    }
+    if (authMode === "register" && age !== null && (!Number.isInteger(age) || age < 1 || age > 120)) {
+      setAuthError("Age must be a whole number between 1 and 120.");
+      return;
+    }
+    if (authMode === "register" && healthInfo && healthInfo.length > 2000) {
+      setAuthError("Health information must be 2000 characters or fewer.");
       return;
     }
     if (!email || !emailPattern.test(email)) {
@@ -130,7 +143,7 @@ function initAuthPage() {
       const path = authMode === "register" ? "/auth/register" : "/auth/login";
       const body =
         authMode === "register"
-          ? { full_name: fullName, email, password }
+          ? { full_name: fullName, email, password, age, health_info: healthInfo }
           : { email, password };
 
       const result = await apiRequest(path, { method: "POST", body });
