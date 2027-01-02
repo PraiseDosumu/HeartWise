@@ -12,6 +12,7 @@ from app.models import User
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+MIN_SECRET_KEY_BYTES = 32
 password_hash = PasswordHash.recommended()
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -21,6 +22,10 @@ def _secret_key() -> str:
     if not secret_key:
         raise RuntimeError(
             "SECRET_KEY must be configured before issuing or validating tokens"
+        )
+    if len(secret_key.encode("utf-8")) < MIN_SECRET_KEY_BYTES:
+        raise RuntimeError(
+            f"SECRET_KEY must contain at least {MIN_SECRET_KEY_BYTES} bytes"
         )
     return secret_key
 

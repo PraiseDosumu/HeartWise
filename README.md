@@ -14,7 +14,8 @@ python -m pip install -r backend\requirements.txt
 Copy-Item backend\.env.example backend\.env
 ```
 
-Set `SECRET_KEY` in `backend\.env` to a private random value. Generate one with:
+Set `SECRET_KEY` in `backend\.env` to a private random value of at least 32 bytes.
+The backend rejects shorter keys at startup. Generate a suitable value with:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"

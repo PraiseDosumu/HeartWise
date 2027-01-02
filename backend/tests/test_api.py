@@ -2,6 +2,8 @@ import os
 from collections.abc import Iterator
 from unittest.mock import patch
 
+import pytest
+
 os.environ["SECRET_KEY"] = "test-secret-key-with-at-least-32-bytes-long"
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
@@ -13,6 +15,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.database import Base, get_db
 from app.main import app
+from app.security.auth import validate_auth_settings
 
 test_engine = create_engine(
     "sqlite://",
@@ -126,3 +129,42 @@ def test_health_check_reports_database_unavailable() -> None:
         "status": "degraded",
         "database": "unavailable",
     }
+
+
+def test_advice_requires_authentication_and_remains_unavailable() -> None:
+    client = TestClient(app)
+    payload = {"question": "How can I reduce salt?"}
+
+    unauthenticated = client.post("/api/advice/ask", json=payload)
+
+    assert unauthenticated.status_code == 401
+
+    token, _ = register(client, "advice-user@example.com")
+    authenticated = client.post(
+        "/api/advice/ask",
+        headers={"Authorization": f"Bearer {token}"},
+        json=payload,
+    )
+
+    assert authenticated.status_code == 503
+    assert (
+        authenticated.json()["detail"]
+        == "The WHO knowledge service is not connected yet"
+    )
+
+
+def test_auth_settings_reject_short_secret_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SECRET_KEY", "short")
+
+    with pytest.raises(RuntimeError, match="at least 32 bytes"):
+        validate_auth_settings()
+
+
+def test_auth_settings_accept_32_byte_secret_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SECRET_KEY", "x" * 32)
+
+    validate_auth_settings()

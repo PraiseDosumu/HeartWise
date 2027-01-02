@@ -449,7 +449,10 @@ def get_report(
 
 
 @api.post("/advice/ask")
-def ask_advice(data: AdviceQuestionInput) -> None:
+def ask_advice(
+    data: AdviceQuestionInput,
+    current_user: User = Depends(get_current_user),
+) -> None:
     raise HTTPException(
         status_code=503,
         detail="The WHO knowledge service is not connected yet",
